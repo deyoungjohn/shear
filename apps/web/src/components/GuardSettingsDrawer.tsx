@@ -1,0 +1,345 @@
+"use client";
+
+import React, { useState } from "react";
+import type { ExitTarget, GuardMode } from "@shear/core";
+import type { Guard } from "@shear/db";
+import type { WalletHoldingRisk } from "@/lib/scanner";
+
+export interface GuardSettingsDrawerProps {
+  walletAddress: string;
+  holding: WalletHoldingRisk;
+  existingGuard?: Guard;
+  onClose: () => void;
+  onSaved: (guard: Guard) => void;
+  onDeleted: (guardId: string) => void;
+}
+
+const MODE_DESCRIPTIONS: Record<
+  GuardMode,
+  { title: string; custody: string; detail: string }
+> = {
+  watch: {
+    title: "Watch",
+    custody: "100% Non-Custodial",
+    detail: "Live risk cards + Telegram/UI alerts only. No swap transaction prepared."
+  },
+  ask: {
+    title: "Ask (Default)",
+    custody: "100% Non-Custodial",
+    detail:
+      "Sends a 1-tap Solana Blink pre-built with your Jupiter exit swap at your slippage cap for Phantom/Solflare signing."
+  },
+  auto: {
+    title: "Auto",
+    custody: "Policy-Bounded",
+    detail:
+      "Autonomous Jupiter exit via scoped SPL Approve delegation or policy-limited wallet restricted strictly to swapping into USDC/SOL back to your wallet."
+  }
+};
+
+const SLIPPAGE_PRESETS = [50, 150, 300, 500];
+
+export function GuardSettingsDrawer({
+  walletAddress,
+  holding,
+  existingGuard,
+  onClose,
+  onSaved,
+  onDeleted
+}: GuardSettingsDrawerProps) {
+  const [mode, setMode] = useState<GuardMode>(existingGuard?.mode ?? "ask");
+  const [slippageBps, setSlippageBps] = useState<number>(
+    existingGuard?.slippageBps ?? 150
+  );
+  const [exitTarget, setExitTarget] = useState<ExitTarget>(
+    existingGuard?.exitTarget ?? "USDC"
+  );
+  const [lpRemoveThresholdPct, setLpRemoveThresholdPct] = useState<number>(
+    existingGuard?.lpRemoveThresholdPct ?? 15
+  );
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function handleSave(e: React.FormEvent) {
+    e.preventDefault();
+    if (!holding.supportedDex) return;
+    setSubmitting(true);
+    setError(null);
+
+    try {
+      const res = await fetch("/api/guards", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          walletAddress,
+          poolAddress: holding.poolAddress,
+          tokenMint: holding.tokenMint,
+          tokenSymbol: holding.symbol,
+          dex: holding.supportedDex,
+          mode,
+          slippageBps,
+          exitTarget,
+          lpRemoveThresholdPct,
+          status: existingGuard?.status === "paused" ? "paused" : "active"
+        })
+      });
+      const json = (await res.json()) as { guard?: Guard; error?: string };
+      if (!res.ok || !json.guard) {
+        throw new Error(json.error ?? "Failed to save guard settings.");
+      }
+      onSaved(json.guard);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to save guard.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleTogglePause() {
+    if (!existingGuard) return;
+    setSubmitting(true);
+    setError(null);
+    const nextStatus = existingGuard.status === "paused" ? "active" : "paused";
+
+    try {
+      const res = await fetch(`/api/guards/${encodeURIComponent(existingGuard.id)}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: nextStatus })
+      });
+      const json = (await res.json()) as { guard?: Guard; error?: string };
+      if (!res.ok || !json.guard) {
+        throw new Error(json.error ?? "Failed to update guard status.");
+      }
+      onSaved(json.guard);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to update guard.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleDelete() {
+    if (!existingGuard) return;
+    setSubmitting(true);
+    setError(null);
+
+    try {
+      const res = await fetch(`/api/guards/${encodeURIComponent(existingGuard.id)}`, {
+        method: "DELETE"
+      });
+      if (!res.ok) {
+        const json = (await res.json().catch(() => ({}))) as { error?: string };
+        throw new Error(json.error ?? "Failed to delete guard.");
+      }
+      onDeleted(existingGuard.id);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to delete guard.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-sm"
+      role="dialog"
+      aria-modal="true"
+      aria-label={`Guard settings for ${holding.symbol}`}
+    >
+      <div className="flex h-full w-full max-w-md flex-col justify-between overflow-y-auto border-l border-zinc-800 bg-zinc-950 p-6">
+        <form onSubmit={handleSave} className="space-y-6">
+          <div className="flex items-start justify-between gap-4 border-b border-zinc-800 pb-4">
+            <div>
+              <p className="text-xs font-medium uppercase tracking-wider text-emerald-400">
+                Circuit Breaker Policy
+              </p>
+              <h2 className="mt-1 text-xl font-semibold text-white">
+                {holding.symbol} Guard Settings
+              </h2>
+              <p className="mt-0.5 truncate text-xs text-zinc-500">
+                Pool: {holding.poolAddress}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-lg border border-zinc-800 px-2.5 py-1 text-xs text-zinc-400 hover:border-zinc-700 hover:text-white"
+            >
+              Close
+            </button>
+          </div>
+
+          {/* Execution Mode */}
+          <fieldset className="space-y-2.5">
+            <legend className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+              Execution Mode
+            </legend>
+            {(["watch", "ask", "auto"] as const).map((option) => {
+              const info = MODE_DESCRIPTIONS[option];
+              const selected = mode === option;
+              return (
+                <button
+                  key={option}
+                  type="button"
+                  onClick={() => setMode(option)}
+                  className={`w-full rounded-xl border p-3.5 text-left transition-colors ${
+                    selected
+                      ? "border-emerald-500 bg-emerald-500/10"
+                      : "border-zinc-800 bg-zinc-900/60 hover:border-zinc-700"
+                  }`}
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-semibold text-white">
+                      {info.title}
+                    </span>
+                    <span className="rounded-full border border-zinc-700 px-2 py-0.5 text-[10px] font-medium text-zinc-300">
+                      {info.custody}
+                    </span>
+                  </div>
+                  <p className="mt-1.5 text-xs text-zinc-400">{info.detail}</p>
+                </button>
+              );
+            })}
+          </fieldset>
+
+          {/* Exit Target */}
+          <div className="space-y-2">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-400">
+              Exit Target Asset
+            </label>
+            <div className="grid grid-cols-2 gap-2.5">
+              {(["USDC", "SOL"] as const).map((target) => (
+                <button
+                  key={target}
+                  type="button"
+                  onClick={() => setExitTarget(target)}
+                  className={`rounded-xl border py-2.5 text-sm font-semibold transition-colors ${
+                    exitTarget === target
+                      ? "border-emerald-500 bg-emerald-500/15 text-emerald-200"
+                      : "border-zinc-800 bg-zinc-900/60 text-zinc-300 hover:border-zinc-700"
+                  }`}
+                >
+                  {target}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Max Slippage (bps) */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <label
+                htmlFor="slippage-bps"
+                className="text-xs font-semibold uppercase tracking-wider text-zinc-400"
+              >
+                Max Slippage Cap (bps)
+              </label>
+              <span className="text-xs text-zinc-400">
+                {(slippageBps / 100).toFixed(2)}%
+              </span>
+            </div>
+            <div className="flex gap-2">
+              {SLIPPAGE_PRESETS.map((preset) => (
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() => setSlippageBps(preset)}
+                  className={`flex-1 rounded-lg border py-1.5 text-xs font-medium ${
+                    slippageBps === preset
+                      ? "border-emerald-500 bg-emerald-500/15 text-emerald-200"
+                      : "border-zinc-800 bg-zinc-900 text-zinc-400 hover:border-zinc-700"
+                  }`}
+                >
+                  {preset}
+                </button>
+              ))}
+            </div>
+            <input
+              id="slippage-bps"
+              type="number"
+              min={10}
+              max={5000}
+              step={10}
+              value={slippageBps}
+              onChange={(e) => setSlippageBps(Number(e.target.value))}
+              className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none"
+            />
+          </div>
+
+          {/* LP Remove Threshold */}
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <label
+                htmlFor="lp-threshold"
+                className="text-xs font-semibold uppercase tracking-wider text-zinc-400"
+              >
+                LP Remove Tripwire (5m)
+              </label>
+              <span className="text-sm font-semibold text-emerald-300">
+                {lpRemoveThresholdPct}%
+              </span>
+            </div>
+            <input
+              id="lp-threshold"
+              type="range"
+              min={5}
+              max={50}
+              step={1}
+              value={lpRemoveThresholdPct}
+              onChange={(e) => setLpRemoveThresholdPct(Number(e.target.value))}
+              className="w-full accent-emerald-500"
+            />
+            <p className="text-xs text-zinc-500">
+              Hard Tripwire A adds +50 score above this threshold;{" "}
+              <strong className="text-zinc-300">≥30% LP removed</strong> triggers an
+              instant deterministic EXIT override.
+            </p>
+          </div>
+
+          {error && (
+            <div className="rounded-lg border border-rose-500/40 bg-rose-500/10 p-3 text-xs text-rose-200">
+              {error}
+            </div>
+          )}
+
+          {/* Actions */}
+          <div className="space-y-2.5 pt-2">
+            <button
+              type="submit"
+              disabled={submitting}
+              className="w-full rounded-xl bg-emerald-500 py-2.5 text-sm font-semibold text-zinc-950 transition-colors hover:bg-emerald-400 disabled:opacity-50"
+            >
+              {submitting
+                ? "Saving..."
+                : existingGuard
+                  ? "Update Guard Policy"
+                  : "Activate Guard"}
+            </button>
+
+            {existingGuard && (
+              <div className="grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  disabled={submitting}
+                  onClick={handleTogglePause}
+                  className="rounded-xl border border-amber-500/40 bg-amber-500/10 py-2 text-xs font-semibold text-amber-200 hover:bg-amber-500/20 disabled:opacity-50"
+                >
+                  {existingGuard.status === "paused" ? "Resume Guard" : "Pause Guard"}
+                </button>
+                <button
+                  type="button"
+                  disabled={submitting}
+                  onClick={handleDelete}
+                  className="rounded-xl border border-rose-500/40 bg-rose-500/10 py-2 text-xs font-semibold text-rose-200 hover:bg-rose-500/20 disabled:opacity-50"
+                >
+                  Remove Guard
+                </button>
+              </div>
+            )}
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
