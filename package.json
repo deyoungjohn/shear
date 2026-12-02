@@ -1,0 +1,33 @@
+{
+  "name": "shear",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Real-time liquidity-drain circuit breaker and autonomous exit engine for Solana PumpSwap & Meteora DAMM v2",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=18.18.0"
+  },
+  "scripts": {
+    "dev:web": "npm run dev --workspace=@shear/web",
+    "dev:worker": "npm run dev --workspace=@shear/worker",
+    "typecheck": "npm run typecheck --workspaces --if-present && tsc --noEmit -p scripts/tsconfig.json",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "build": "npm run build --workspace=@shear/core && npm run build --workspace=@shear/cg && npm run build --workspace=@shear/db && npm run build --workspace=@shear/worker && npm run build --workspace=@shear/web",
+    "spike:latency": "tsx scripts/spike-latency.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.10",
+    "@types/ws": "^8.5.13",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
