@@ -202,8 +202,10 @@ export class WorkerRiskPipeline {
       }
     }
 
+    const telegramEnabled = this.telegramOptions !== undefined || Boolean(process.env.TELEGRAM_BOT_TOKEN);
+
     // Dispatch Telegram alert with 1-tap Solana Blink URL (graceful no-op if unconfigured)
-    if (this.telegramOptions !== undefined || process.env.TELEGRAM_BOT_TOKEN) {
+    if (telegramEnabled) {
       await sendTelegramAlert(signalEvent, this.telegramOptions);
     }
 
@@ -212,12 +214,28 @@ export class WorkerRiskPipeline {
       try {
         const match = await this.getGuardForPool(poolAddress);
         if (match && match.guard.mode === "auto" && match.guard.status === "active") {
-          await this.autoExecutor.execute({
+          const result = await this.autoExecutor.execute({
             guard: match.guard,
             destinationOwner: match.guard.walletAddress,
             amountRaw: match.amountRaw,
-            receiptHash
+            receiptHash,
+            nowMs
           });
+
+          if (!result.executed && result.recommendAskBlink) {
+            this.logger.warn(
+              `[risk-pipeline] AutoExitExecutor downgraded ${poolAddress} to urgent Ask Blink (${result.policyRejectionCode ?? "EXECUTION_GUARD"}): ${result.reason}`
+            );
+            if (telegramEnabled) {
+              await sendTelegramAlert(
+                {
+                  ...signalEvent,
+                  rationale: `[URGENT ASK BLINK DOWNGRADE: ${result.policyRejectionCode ?? "POLICY_GUARD"}] ${result.reason} | ${signalEvent.rationale}`
+                },
+                this.telegramOptions
+              );
+            }
+          }
         }
       } catch (err) {
         this.logger.error(

@@ -1,7 +1,14 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { useConnection, useWallet } from "@solana/wallet-adapter-react";
+import { PublicKey, Transaction } from "@solana/web3.js";
 import type { ExitTarget, GuardMode } from "@shear/core";
+import {
+  buildSplApproveInstruction,
+  buildSplRevokeInstruction,
+  deriveAssociatedTokenAddress
+} from "@shear/core/spl-delegate";
 import type { Guard } from "@shear/db";
 import type { WalletHoldingRisk } from "@/lib/scanner";
 
@@ -31,13 +38,19 @@ const MODE_DESCRIPTIONS: Record<
   },
   auto: {
     title: "Auto",
-    custody: "Policy-Bounded",
+    custody: "2-Wallet SPL Approve",
     detail:
-      "Autonomous Jupiter exit via scoped SPL Approve delegation or policy-limited wallet restricted strictly to swapping into USDC/SOL back to your wallet."
+      "Your tokens stay in your wallet. Grant a scoped SPL Token Approve allowance to the Shear Agent Delegate (gas-only) restricted strictly to swapping into USDC/SOL back to your wallet."
   }
 };
 
 const SLIPPAGE_PRESETS = [50, 150, 300, 500];
+
+interface DelegateInfoState {
+  loading: boolean;
+  configured: boolean;
+  delegatePubkey: string | null;
+}
 
 export function GuardSettingsDrawer({
   walletAddress,
@@ -47,6 +60,9 @@ export function GuardSettingsDrawer({
   onSaved,
   onDeleted
 }: GuardSettingsDrawerProps) {
+  const { connection } = useConnection();
+  const { publicKey, sendTransaction } = useWallet();
+
   const [mode, setMode] = useState<GuardMode>(existingGuard?.mode ?? "ask");
   const [slippageBps, setSlippageBps] = useState<number>(
     existingGuard?.slippageBps ?? 150
@@ -59,6 +75,114 @@ export function GuardSettingsDrawer({
   );
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const [delegateInfo, setDelegateInfo] = useState<DelegateInfoState>({
+    loading: false,
+    configured: false,
+    delegatePubkey: null
+  });
+  const [allowanceRaw, setAllowanceRaw] = useState<string>(() => {
+    const estimated = Math.max(1, Math.floor((holding.balance || 1000) * 1_000_000));
+    return String(estimated);
+  });
+  const [delegateBusy, setDelegateBusy] = useState<"approve" | "revoke" | null>(null);
+  const [delegateStatus, setDelegateStatus] = useState<{
+    kind: "success" | "error";
+    message: string;
+    txSig?: string;
+  } | null>(null);
+
+  useEffect(() => {
+    if (mode !== "auto") return;
+    let cancelled = false;
+    setDelegateInfo((prev) => ({ ...prev, loading: true }));
+
+    fetch("/api/delegate")
+      .then((res) => res.json())
+      .then((data: { configured?: boolean; delegatePubkey?: string | null }) => {
+        if (cancelled) return;
+        setDelegateInfo({
+          loading: false,
+          configured: Boolean(data.configured && data.delegatePubkey),
+          delegatePubkey: data.delegatePubkey ?? null
+        });
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setDelegateInfo({ loading: false, configured: false, delegatePubkey: null });
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [mode]);
+
+  async function handleSplApprove() {
+    if (!publicKey || !delegateInfo.delegatePubkey) return;
+    setDelegateBusy("approve");
+    setDelegateStatus(null);
+
+    try {
+      const parsedAmount = BigInt(allowanceRaw.trim() || "0");
+      if (parsedAmount <= 0n) {
+        throw new Error("Allowance raw amount must be a positive integer.");
+      }
+
+      const mintPk = new PublicKey(holding.tokenMint);
+      const sourceAta = deriveAssociatedTokenAddress(publicKey, mintPk);
+      const ix = buildSplApproveInstruction({
+        sourceAta,
+        delegate: delegateInfo.delegatePubkey,
+        owner: publicKey,
+        amountRaw: parsedAmount
+      });
+
+      const tx = new Transaction().add(ix);
+      const sig = await sendTransaction(tx, connection);
+      setDelegateStatus({
+        kind: "success",
+        message: "Scoped SPL Approve signed & submitted.",
+        txSig: sig
+      });
+    } catch (err) {
+      setDelegateStatus({
+        kind: "error",
+        message: err instanceof Error ? err.message : "Failed to submit SPL Approve transaction."
+      });
+    } finally {
+      setDelegateBusy(null);
+    }
+  }
+
+  async function handleSplRevoke() {
+    if (!publicKey) return;
+    setDelegateBusy("revoke");
+    setDelegateStatus(null);
+
+    try {
+      const mintPk = new PublicKey(holding.tokenMint);
+      const sourceAta = deriveAssociatedTokenAddress(publicKey, mintPk);
+      const ix = buildSplRevokeInstruction({
+        sourceAta,
+        owner: publicKey
+      });
+
+      const tx = new Transaction().add(ix);
+      const sig = await sendTransaction(tx, connection);
+      setDelegateStatus({
+        kind: "success",
+        message: "Delegate allowance revoked on-chain.",
+        txSig: sig
+      });
+    } catch (err) {
+      setDelegateStatus({
+        kind: "error",
+        message: err instanceof Error ? err.message : "Failed to submit SPL Revoke transaction."
+      });
+    } finally {
+      setDelegateBusy(null);
+    }
+  }
 
   async function handleSave(e: React.FormEvent) {
     e.preventDefault();
@@ -140,6 +264,10 @@ export function GuardSettingsDrawer({
     }
   }
 
+  const shortDelegate = delegateInfo.delegatePubkey
+    ? `${delegateInfo.delegatePubkey.slice(0, 6)}...${delegateInfo.delegatePubkey.slice(-6)}`
+    : null;
+
   return (
     <div
       className="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-sm"
@@ -202,6 +330,115 @@ export function GuardSettingsDrawer({
               );
             })}
           </fieldset>
+
+          {/* Scoped SPL Delegate Approval Card (shown in Auto mode) */}
+          {mode === "auto" && (
+            <div className="space-y-3 rounded-xl border border-emerald-500/30 bg-emerald-950/20 p-4">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold uppercase tracking-wider text-emerald-300">
+                  Scoped SPL Delegate Approval
+                </span>
+                <span className="rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-200">
+                  Non-Custodial
+                </span>
+              </div>
+
+              {delegateInfo.loading ? (
+                <p className="text-xs text-zinc-400">Checking Shear Agent Delegate address...</p>
+              ) : !delegateInfo.configured || !delegateInfo.delegatePubkey ? (
+                <p className="text-xs text-amber-200/90">
+                  Agent delegate wallet is not configured on this server yet. Auto guards will run
+                  in policy-validated dry-run mode and fall back to urgent Ask Blinks until a
+                  delegate wallet is enabled.
+                </p>
+              ) : (
+                <>
+                  <div className="rounded-lg border border-zinc-800 bg-zinc-900/80 px-3 py-2 text-xs">
+                    <span className="text-zinc-500">Agent Delegate (Wallet B): </span>
+                    <code
+                      className="font-mono text-emerald-300"
+                      title={delegateInfo.delegatePubkey}
+                    >
+                      {shortDelegate}
+                    </code>
+                  </div>
+
+                  <p className="text-[11px] leading-relaxed text-zinc-400">
+                    Your {holding.symbol} stays in your wallet until a tripwire fires. Wallet B
+                    holds gas SOL only, can pull at most your approved raw allowance, and routes
+                    Jupiter proceeds strictly to your {exitTarget} ATA.
+                  </p>
+
+                  <div className="space-y-1">
+                    <label
+                      htmlFor="delegate-allowance-raw"
+                      className="block text-[11px] font-medium text-zinc-400"
+                    >
+                      Capped Allowance (raw token units)
+                    </label>
+                    <input
+                      id="delegate-allowance-raw"
+                      type="text"
+                      inputMode="numeric"
+                      value={allowanceRaw}
+                      onChange={(e) => setAllowanceRaw(e.target.value.replace(/[^0-9]/g, ""))}
+                      className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 font-mono text-xs text-white focus:border-emerald-500 focus:outline-none"
+                    />
+                  </div>
+
+                  {!publicKey ? (
+                    <p className="text-xs text-amber-200/90">
+                      Connect Phantom or Solflare to sign the 1-click SPL Approve or Revoke
+                      transaction for your {holding.symbol} ATA.
+                    </p>
+                  ) : (
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        disabled={delegateBusy !== null}
+                        onClick={handleSplApprove}
+                        className="rounded-lg bg-emerald-500 px-3 py-2 text-xs font-semibold text-zinc-950 transition-colors hover:bg-emerald-400 disabled:opacity-50"
+                      >
+                        {delegateBusy === "approve"
+                          ? "Approving..."
+                          : "Approve Scoped Allowance"}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={delegateBusy !== null}
+                        onClick={handleSplRevoke}
+                        className="rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-xs font-semibold text-zinc-200 transition-colors hover:border-rose-500/50 hover:text-rose-200 disabled:opacity-50"
+                      >
+                        {delegateBusy === "revoke" ? "Revoking..." : "Revoke"}
+                      </button>
+                    </div>
+                  )}
+
+                  {delegateStatus && (
+                    <div
+                      className={`rounded-lg border p-2.5 text-xs ${
+                        delegateStatus.kind === "success"
+                          ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-200"
+                          : "border-rose-500/40 bg-rose-500/10 text-rose-200"
+                      }`}
+                    >
+                      <p>{delegateStatus.message}</p>
+                      {delegateStatus.txSig && (
+                        <a
+                          href={`https://solscan.io/tx/${delegateStatus.txSig}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="mt-1 inline-block font-mono text-[11px] underline"
+                        >
+                          View on Solscan ({delegateStatus.txSig.slice(0, 8)}...)
+                        </a>
+                      )}
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+          )}
 
           {/* Exit Target */}
           <div className="space-y-2">
