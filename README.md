@@ -4,7 +4,7 @@
 
 **Shear** is an autonomous, deterministic liquidity-drain circuit breaker and exit agent for Solana **PumpSwap** and **Meteora DAMM v2** holders and LPs — built for **[Long Tail: a CoinGecko API Hackathon on Solana](https://superteam.fun/earn/hackathon/long-tail/)** (**Track: `AI Agents`**).
 
-- **Live App:** `https://<deployed-vercel-url>` *(ready for Phase 7 deployment)*
+- **Live App:** https://shear.incepture.dev
 - **Demo Video (≤3 min):** `https://<demo-video-url>` *(ready for Phase 7 recording)*
 - **Data Attribution:** Data by [CoinGecko API](https://www.coingecko.com/en/api)
 
@@ -66,6 +66,18 @@ npm run replay:calibrate    # Run @shear/core DrainVelocityTracker across all 60
 npm run audit:submission    # Automated Long Tail compliance, secret & attribution audit
 npm run qa:mainnet-blink    # End-to-end Solana Actions / Blinks & API verification
 npm run spike:latency       # Live CoinGecko WS G2 + liquidity_events latency benchmark
+```
+
+### Self-Hosted Production Ops (AWS Lightsail — `https://shear.incepture.dev`)
+Deploy, update, roll back, check status, migrate, and back up the full stack (`apps/web` + `apps/worker` + Postgres + optional Caddy TLS) with one script:
+```bash
+./scripts/shear-ops.sh --deploy           # Build & start stack, apply migrations, verify health (add --tls for Caddy)
+./scripts/shear-ops.sh --update           # Pull origin/main, rebuild, migrate & verify (saves previous SHA)
+./scripts/shear-ops.sh --rollback         # Roll back to previous deployed SHA (or pass explicit SHA)
+./scripts/shear-ops.sh --status           # Git SHA, container status, CPU/RAM, DB, worker /health & /actions.json
+./scripts/shear-ops.sh --logs worker      # Tail live logs (web | worker | postgres | caddy)
+./scripts/shear-ops.sh --backup-db        # Gzipped Postgres snapshot to ./backups/
+./scripts/shear-ops.sh --qa --url https://shear.incepture.dev
 ```
 
 ---

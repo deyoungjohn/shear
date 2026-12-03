@@ -1,0 +1,15 @@
+shear.incepture.dev {
+	encode gzip zstd
+
+	# Zero-buffering Server-Sent Events for /api/events/stream
+	handle /api/events/stream* {
+		reverse_proxy web:3000 {
+			flush_interval -1
+		}
+	}
+
+	# Solana Actions / Blinks + Next.js App
+	handle {
+		reverse_proxy web:3000
+	}
+}

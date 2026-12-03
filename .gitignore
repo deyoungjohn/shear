@@ -24,3 +24,7 @@ Thumbs.db
 # Coverage & Test artifacts
 coverage/
 .turbo/
+
+# Lightsail ops state & DB backups
+.deploy-history
+backups/
