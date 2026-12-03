@@ -8,7 +8,9 @@ import {
   type PoolTrackingContext
 } from "@shear/core";
 import { createDb, getDatabaseUrlFromEnv, signals } from "@shear/db";
+import type { AutoExitExecutor, AutoExitGuardPolicy } from "./auto-executor.js";
 import type { EventBus, RiskSignalEvent, ShearLiveEvent } from "./event-bus.js";
+import { sendTelegramAlert, type TelegramAlertOptions } from "./telegram.js";
 
 export type SignalPersister = (signal: RiskSignalEvent) => Promise<void>;
 
@@ -44,6 +46,11 @@ export interface WorkerRiskPipelineOptions {
   tracker?: DrainVelocityTracker;
   persistSignal?: SignalPersister;
   rationaleOptions?: GenerateRationaleOptions;
+  telegramOptions?: TelegramAlertOptions;
+  autoExecutor?: AutoExitExecutor;
+  getGuardForPool?: (
+    poolAddress: string
+  ) => Promise<{ guard: AutoExitGuardPolicy; amountRaw: bigint | number | string } | null>;
   /** Cooldown between identical action emissions per pool (default 30s; escalations WARN->EXIT always emit immediately) */
   signalCooldownMs?: number;
   nowFn?: () => number;
@@ -60,6 +67,9 @@ export class WorkerRiskPipeline {
   private readonly eventBus: EventBus;
   private readonly persistSignal?: SignalPersister;
   private readonly rationaleOptions?: GenerateRationaleOptions;
+  private readonly telegramOptions?: TelegramAlertOptions;
+  private readonly autoExecutor?: AutoExitExecutor;
+  private readonly getGuardForPool?: WorkerRiskPipelineOptions["getGuardForPool"];
   private readonly signalCooldownMs: number;
   private readonly nowFn: () => number;
   private readonly logger: Pick<Console, "info" | "warn" | "error">;
@@ -70,6 +80,9 @@ export class WorkerRiskPipeline {
     this.eventBus = options.eventBus;
     this.persistSignal = options.persistSignal;
     this.rationaleOptions = options.rationaleOptions;
+    this.telegramOptions = options.telegramOptions;
+    this.autoExecutor = options.autoExecutor;
+    this.getGuardForPool = options.getGuardForPool;
     this.signalCooldownMs = options.signalCooldownMs ?? 30_000;
     this.nowFn = options.nowFn ?? Date.now;
     this.logger = options.logger ?? console;
@@ -185,6 +198,30 @@ export class WorkerRiskPipeline {
       } catch (err) {
         this.logger.error(
           `[risk-pipeline] Failed to persist signal for ${poolAddress}: ${err instanceof Error ? err.message : String(err)}`
+        );
+      }
+    }
+
+    // Dispatch Telegram alert with 1-tap Solana Blink URL (graceful no-op if unconfigured)
+    if (this.telegramOptions !== undefined || process.env.TELEGRAM_BOT_TOKEN) {
+      await sendTelegramAlert(signalEvent, this.telegramOptions);
+    }
+
+    // Trigger policy-bounded Auto executor when EXIT fires on an active Auto guard
+    if (evaluation.action === "EXIT" && this.autoExecutor && this.getGuardForPool) {
+      try {
+        const match = await this.getGuardForPool(poolAddress);
+        if (match && match.guard.mode === "auto" && match.guard.status === "active") {
+          await this.autoExecutor.execute({
+            guard: match.guard,
+            destinationOwner: match.guard.walletAddress,
+            amountRaw: match.amountRaw,
+            receiptHash
+          });
+        }
+      } catch (err) {
+        this.logger.error(
+          `[risk-pipeline] AutoExitExecutor failed for ${poolAddress}: ${err instanceof Error ? err.message : String(err)}`
         );
       }
     }

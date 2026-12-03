@@ -15,6 +15,8 @@ import type {
 export const MAX_WS_CONNECTIONS = 10;
 export const MAX_SUBS_PER_CHANNEL = 100;
 export const DEFAULT_CG_WS_URL = "wss://stream.coingecko.com/v1";
+/** FL-011: Ignore OnchainTrade (G2) snapshot messages predating subscription by >15s */
+export const STALE_TRADE_SNAPSHOT_GRACE_MS = 15_000;
 
 export interface WatchedPool {
   poolAddress: string;
@@ -40,6 +42,7 @@ export interface WsManagerStats {
   subscribedPools: number;
   reconnectCount: number;
   activeConnections: number;
+  ignoredStaleTrades: number;
 }
 
 export interface WsManagerOptions {
@@ -64,6 +67,10 @@ function toFiniteNumber(value: unknown): number | null {
     return Number.isFinite(n) ? n : null;
   }
   return null;
+}
+
+function normalizeTradeTimestampMs(rawTs: number): number {
+  return rawTs < 1e12 ? Math.round(rawTs * 1000) : Math.round(rawTs);
 }
 
 export function computeBackoffMs(
@@ -96,6 +103,8 @@ export class CoinGeckoWsManager {
   private stopped = false;
   private reconnectAttempt = 0;
   private reconnectCount = 0;
+  private subscribedAtMs = 0;
+  private ignoredStaleTrades = 0;
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
   private heartbeatTimer: ReturnType<typeof setInterval> | null = null;
   private pongTimer: ReturnType<typeof setTimeout> | null = null;
@@ -123,7 +132,8 @@ export class CoinGeckoWsManager {
       connected: this.connected,
       subscribedPools: this.watchedPools.size,
       reconnectCount: this.reconnectCount,
-      activeConnections: this.socket && this.connected ? 1 : 0
+      activeConnections: this.socket && this.connected ? 1 : 0,
+      ignoredStaleTrades: this.ignoredStaleTrades
     };
   }
 
@@ -230,7 +240,6 @@ export class CoinGeckoWsManager {
   private connect(): void {
     if (this.stopped) return;
 
-    // Enforce MAX_WS_CONNECTIONS cap
     const activeCount = this.socket ? 1 : 0;
     if (activeCount >= MAX_WS_CONNECTIONS) {
       this.logger.warn(`[ws-manager] MAX_WS_CONNECTIONS (${MAX_WS_CONNECTIONS}) reached.`);
@@ -243,6 +252,7 @@ export class CoinGeckoWsManager {
     ws.on("open", () => {
       this.connected = true;
       this.reconnectAttempt = 0;
+      this.subscribedAtMs = this.nowFn();
       this.startHeartbeat(ws);
       this.subscribeBaseChannels(ws);
       if (this.watchedPools.size > 0) {
@@ -332,6 +342,7 @@ export class CoinGeckoWsManager {
 
   private sendChannelSubscriptions(): void {
     if (!this.socket || !this.connected) return;
+    this.subscribedAtMs = this.nowFn();
     const poolKeys = Array.from(this.watchedPools.keys()).map((addr) => `solana:${addr}`);
 
     const channels = [
@@ -415,6 +426,16 @@ export class CoinGeckoWsManager {
   private handleG2(msg: OnchainTradeMessage): void {
     const poolAddress = typeof msg.pa === "string" ? msg.pa : "";
     if (!poolAddress) return;
+
+    // FL-011: Ignore CoinGecko's initial stale last-trade snapshot upon set_pools subscribe
+    const rawTs = toFiniteNumber(msg.t);
+    if (rawTs !== null && this.subscribedAtMs > 0) {
+      const tradeTsMs = normalizeTradeTimestampMs(rawTs);
+      if (tradeTsMs < this.subscribedAtMs - STALE_TRADE_SNAPSHOT_GRACE_MS) {
+        this.ignoredStaleTrades += 1;
+        return;
+      }
+    }
 
     const side: "b" | "s" | "unknown" =
       msg.ty === "b" ? "b" : msg.ty === "s" ? "s" : "unknown";

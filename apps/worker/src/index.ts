@@ -1,5 +1,6 @@
 import { createCoinGeckoClient } from "@shear/cg";
 import { SUPPORTED_DEXES } from "@shear/core";
+import { AutoExitExecutor } from "./auto-executor.js";
 import { CreditBudgetMonitor, DEFAULT_CREDIT_CHECK_INTERVAL_MS } from "./credit-monitor.js";
 import { createEventBusFromEnv, type EventBus, type ShearLiveEvent } from "./event-bus.js";
 import { GuardSyncLoop, createPoolSourceFromEnv } from "./guard-sync.js";
@@ -8,6 +9,17 @@ import { ReactiveLiquidityPoller } from "./reactive-poller.js";
 import { WorkerRiskPipeline, createDbSignalPersisterFromEnv } from "./risk-pipeline.js";
 import { CoinGeckoWsManager } from "./ws-manager.js";
 
+export {
+  AutoExitExecutor,
+  AutoExitPolicyError,
+  DEFAULT_JUPITER_BASE_URL,
+  validateAutoExitPolicy,
+  type AutoExitExecutionRequest,
+  type AutoExitExecutionResult,
+  type AutoExitExecutorOptions,
+  type AutoExitGuardPolicy,
+  type AutoExitPolicyCheckInput
+} from "./auto-executor.js";
 export {
   CreditBudgetMonitor,
   DEFAULT_CREDIT_CHECK_INTERVAL_MS,
@@ -52,10 +64,25 @@ export {
   type WorkerRiskPipelineOptions
 } from "./risk-pipeline.js";
 export {
+  buildBlinkUrl,
+  formatTelegramAlert,
+  sendTelegramAlert,
+  type TelegramAlertOptions,
+  type TelegramAlertResult
+} from "./telegram.js";
+export {
+  FIFTEEN_MINUTES_MS,
+  UsdSavedUpdater,
+  computeUsdSaved,
+  type PendingUsdSavedExit,
+  type UsdSavedUpdaterOptions
+} from "./usd-saved-cron.js";
+export {
   CoinGeckoWsManager,
   DEFAULT_CG_WS_URL,
   MAX_SUBS_PER_CHANNEL,
   MAX_WS_CONNECTIONS,
+  STALE_TRADE_SNAPSHOT_GRACE_MS,
   computeBackoffMs,
   type WatchedPool,
   type WebSocketFactory,
@@ -71,7 +98,7 @@ export function getWorkerInfo(): {
 } {
   return {
     service: "@shear/worker",
-    phase: "phase-4-risk-engine-wired",
+    phase: "phase-6-execution-blinks",
     supportedDexes: SUPPORTED_DEXES
   };
 }
@@ -108,10 +135,12 @@ export function startWorkerFromEnv(options: WorkerRuntimeOptions = {}): {
 
   const eventBus = options.eventBus ?? createEventBusFromEnv();
   const cgClient = createCoinGeckoClient({ apiKey });
+  const autoExecutor = new AutoExitExecutor();
 
   const riskPipeline = new WorkerRiskPipeline({
     eventBus,
-    persistSignal: createDbSignalPersisterFromEnv()
+    persistSignal: createDbSignalPersisterFromEnv(),
+    autoExecutor
   });
 
   const getScore = (poolAddress: string) =>

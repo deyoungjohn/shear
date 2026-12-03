@@ -7,13 +7,14 @@ import { CgAttribution } from "@shear/cg/attribution";
 import type { Guard } from "@shear/db";
 import type { WalletHoldingRisk, WalletScanResult } from "@/lib/scanner";
 import { GuardSettingsDrawer } from "./GuardSettingsDrawer";
+import { LiveFeedReceiptsView } from "./LiveFeedReceiptsView";
 import { ReplayLabView } from "./ReplayLabView";
 import { RiskCard } from "./RiskCard";
 import { StonkPoolsView } from "./StonkPoolsView";
 
 const DEMO_WALLET = "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU";
 
-type DashboardTab = "scanner" | "stonks" | "replay";
+type DashboardTab = "scanner" | "stonks" | "replay" | "live";
 
 function formatUsd(value: number): string {
   return new Intl.NumberFormat("en-US", {
@@ -184,9 +185,22 @@ export function ShearDashboard() {
           >
             Replay Lab (60-Token Proof)
           </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("live")}
+            className={`rounded-xl px-4 py-2 text-sm font-semibold transition-colors ${
+              activeTab === "live"
+                ? "bg-sky-500 text-zinc-950"
+                : "border border-zinc-800 bg-zinc-900/60 text-zinc-300 hover:border-zinc-700"
+            }`}
+          >
+            Live Feed &amp; Receipts
+          </button>
         </nav>
 
-        {activeTab === "replay" ? (
+        {activeTab === "live" ? (
+          <LiveFeedReceiptsView />
+        ) : activeTab === "replay" ? (
           <ReplayLabView />
         ) : activeTab === "stonks" ? (
           <StonkPoolsView
