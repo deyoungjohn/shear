@@ -270,16 +270,16 @@ export function GuardSettingsDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex justify-end bg-[#07080B]/80"
       role="dialog"
       aria-modal="true"
       aria-label={`Guard settings for ${holding.symbol}`}
     >
-      <div className="flex h-full w-full max-w-md flex-col justify-between overflow-y-auto border-l border-zinc-800 bg-zinc-950 p-6">
+      <div className="flex h-full w-full max-w-md flex-col justify-between overflow-y-auto border-l border-[#1F2430] bg-[#0B0D12] p-6">
         <form onSubmit={handleSave} className="space-y-6">
-          <div className="flex items-start justify-between gap-4 border-b border-zinc-800 pb-4">
+          <div className="flex items-start justify-between gap-4 border-b border-[#1F2430] pb-4">
             <div>
-              <p className="text-xs font-medium uppercase tracking-wider text-emerald-400">
+              <p className="text-xs font-medium uppercase  text-emerald-400">
                 Circuit Breaker Policy
               </p>
               <h2 className="mt-1 text-xl font-semibold text-white">
@@ -292,7 +292,7 @@ export function GuardSettingsDrawer({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-zinc-800 px-2.5 py-1 text-xs text-zinc-400 hover:border-zinc-700 hover:text-white"
+              className="rounded-lg border border-[#1F2430] px-2.5 py-1 text-xs text-zinc-400 hover:border-zinc-700 hover:text-white"
             >
               Close
             </button>
@@ -300,7 +300,7 @@ export function GuardSettingsDrawer({
 
           {/* Execution Mode */}
           <fieldset className="space-y-2.5">
-            <legend className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+            <legend className="text-xs font-semibold uppercase  text-zinc-400">
               Execution Mode
             </legend>
             {(["watch", "ask", "auto"] as const).map((option) => {
@@ -314,7 +314,7 @@ export function GuardSettingsDrawer({
                   className={`w-full rounded-xl border p-3.5 text-left transition-colors ${
                     selected
                       ? "border-emerald-500 bg-emerald-500/10"
-                      : "border-zinc-800 bg-zinc-900/60 hover:border-zinc-700"
+                      : "border-[#1F2430] bg-[#0E1015] hover:border-zinc-700"
                   }`}
                 >
                   <div className="flex items-center justify-between">
@@ -335,7 +335,7 @@ export function GuardSettingsDrawer({
           {mode === "auto" && (
             <div className="space-y-3 rounded-xl border border-emerald-500/30 bg-emerald-950/20 p-4">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase tracking-wider text-emerald-300">
+                <span className="text-xs font-semibold uppercase  text-emerald-300">
                   Scoped SPL Delegate Approval
                 </span>
                 <span className="rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-200">
@@ -353,7 +353,7 @@ export function GuardSettingsDrawer({
                 </p>
               ) : (
                 <>
-                  <div className="rounded-lg border border-zinc-800 bg-zinc-900/80 px-3 py-2 text-xs">
+                  <div className="rounded-lg border border-[#1F2430] bg-[#14171F]/80 px-3 py-2 text-xs">
                     <span className="text-zinc-500">Agent Delegate (Wallet B): </span>
                     <code
                       className="font-mono text-emerald-300"
@@ -382,7 +382,7 @@ export function GuardSettingsDrawer({
                       inputMode="numeric"
                       value={allowanceRaw}
                       onChange={(e) => setAllowanceRaw(e.target.value.replace(/[^0-9]/g, ""))}
-                      className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-1.5 font-mono text-xs text-white focus:border-emerald-500 focus:outline-none"
+                      className="w-full rounded-lg border border-[#1F2430] bg-[#14171F] px-3 py-1.5 font-mono text-xs text-white focus:border-emerald-500 focus:outline-none"
                     />
                   </div>
 
@@ -407,7 +407,7 @@ export function GuardSettingsDrawer({
                         type="button"
                         disabled={delegateBusy !== null}
                         onClick={handleSplRevoke}
-                        className="rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-xs font-semibold text-zinc-200 transition-colors hover:border-rose-500/50 hover:text-rose-200 disabled:opacity-50"
+                        className="rounded-lg border border-zinc-700 bg-[#14171F] px-3 py-2 text-xs font-semibold text-zinc-200 transition-colors hover:border-rose-500/50 hover:text-rose-200 disabled:opacity-50"
                       >
                         {delegateBusy === "revoke" ? "Revoking..." : "Revoke"}
                       </button>
@@ -442,7 +442,7 @@ export function GuardSettingsDrawer({
 
           {/* Exit Target */}
           <div className="space-y-2">
-            <label className="block text-xs font-semibold uppercase tracking-wider text-zinc-400">
+            <label className="block text-xs font-semibold uppercase  text-zinc-400">
               Exit Target Asset
             </label>
             <div className="grid grid-cols-2 gap-2.5">
@@ -454,7 +454,7 @@ export function GuardSettingsDrawer({
                   className={`rounded-xl border py-2.5 text-sm font-semibold transition-colors ${
                     exitTarget === target
                       ? "border-emerald-500 bg-emerald-500/15 text-emerald-200"
-                      : "border-zinc-800 bg-zinc-900/60 text-zinc-300 hover:border-zinc-700"
+                      : "border-[#1F2430] bg-[#0E1015] text-zinc-300 hover:border-zinc-700"
                   }`}
                 >
                   {target}
@@ -468,7 +468,7 @@ export function GuardSettingsDrawer({
             <div className="flex items-center justify-between">
               <label
                 htmlFor="slippage-bps"
-                className="text-xs font-semibold uppercase tracking-wider text-zinc-400"
+                className="text-xs font-semibold uppercase  text-zinc-400"
               >
                 Max Slippage Cap (bps)
               </label>
@@ -485,7 +485,7 @@ export function GuardSettingsDrawer({
                   className={`flex-1 rounded-lg border py-1.5 text-xs font-medium ${
                     slippageBps === preset
                       ? "border-emerald-500 bg-emerald-500/15 text-emerald-200"
-                      : "border-zinc-800 bg-zinc-900 text-zinc-400 hover:border-zinc-700"
+                      : "border-[#1F2430] bg-[#14171F] text-zinc-400 hover:border-zinc-700"
                   }`}
                 >
                   {preset}
@@ -500,7 +500,7 @@ export function GuardSettingsDrawer({
               step={10}
               value={slippageBps}
               onChange={(e) => setSlippageBps(Number(e.target.value))}
-              className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none"
+              className="w-full rounded-lg border border-[#1F2430] bg-[#14171F] px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none"
             />
           </div>
 
@@ -509,7 +509,7 @@ export function GuardSettingsDrawer({
             <div className="flex items-center justify-between">
               <label
                 htmlFor="lp-threshold"
-                className="text-xs font-semibold uppercase tracking-wider text-zinc-400"
+                className="text-xs font-semibold uppercase  text-zinc-400"
               >
                 LP Remove Tripwire (5m)
               </label>

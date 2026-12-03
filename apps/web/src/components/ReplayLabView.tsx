@@ -172,8 +172,8 @@ export function ReplayLabView() {
   if (loading) {
     return (
       <div className="space-y-4">
-        <div className="h-32 animate-pulse rounded-2xl border border-zinc-800 bg-zinc-900/50" />
-        <div className="h-80 animate-pulse rounded-2xl border border-zinc-800 bg-zinc-900/50" />
+        <div className="h-32 rounded-2xl border border-[#1F2430] bg-[#0E1015]" />
+        <div className="h-80 rounded-2xl border border-[#1F2430] bg-[#0E1015]" />
       </div>
     );
   }
@@ -191,7 +191,7 @@ export function ReplayLabView() {
   return (
     <div className="space-y-8">
       {/* Header & Source Pill */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-zinc-800 bg-zinc-900/60 p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#1F2430] bg-[#0E1015] p-5">
         <div>
           <h2 className="text-lg font-semibold text-white">
             Replay Lab — Empirical Rug Playback &amp; 60-Token Calibration
@@ -221,14 +221,14 @@ export function ReplayLabView() {
               className={`rounded-2xl border p-4 text-left transition-colors ${
                 isSelected
                   ? "border-emerald-500 bg-emerald-500/10"
-                  : "border-zinc-800 bg-zinc-900/60 hover:border-zinc-700"
+                  : "border-[#1F2430] bg-[#0E1015] hover:border-zinc-700"
               }`}
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-sm font-semibold text-white">
                   {item.tokenSymbol}
                 </span>
-                <span className="rounded-full border border-zinc-700 bg-zinc-950 px-2 py-0.5 text-[10px] font-medium text-zinc-300">
+                <span className="rounded-full border border-zinc-700 bg-[#090B0F] px-2 py-0.5 text-[10px] font-medium text-zinc-300">
                   {item.dex === "meteora-damm-v2" ? "Meteora DAMM v2" : "PumpSwap"}
                 </span>
               </div>
@@ -248,9 +248,9 @@ export function ReplayLabView() {
 
       {/* Interactive Playback Deck */}
       {playback && svgChart && currentTick && (
-        <section className="space-y-5 rounded-2xl border border-zinc-800 bg-zinc-900/70 p-5">
+        <section className="space-y-5 rounded-2xl border border-[#1F2430] bg-[#0E1015] p-5">
           {/* Controls Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 pb-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1F2430] pb-4">
             <div>
               <h3 className="text-base font-semibold text-white">
                 {playback.fixture.title ?? playback.fixture.tokenSymbol}
@@ -301,7 +301,7 @@ export function ReplayLabView() {
               >
                 Reset
               </button>
-              <div className="ml-1 flex rounded-lg border border-zinc-800 bg-zinc-950 p-0.5">
+              <div className="ml-1 flex rounded-lg border border-[#1F2430] bg-[#090B0F] p-0.5">
                 {([1, 2, 5] as const).map((s) => (
                   <button
                     key={s}
@@ -364,7 +364,7 @@ export function ReplayLabView() {
           </div>
 
           {/* Pure-SVG Reserve & Drain Velocity Chart */}
-          <div className="overflow-x-auto rounded-xl border border-zinc-800 bg-zinc-950 p-3">
+          <div className="overflow-x-auto rounded-xl border border-[#1F2430] bg-[#090B0F] p-3">
             <svg
               viewBox={`0 0 ${svgChart.width} ${svgChart.height}`}
               className="h-56 w-full min-w-[540px]"
@@ -521,7 +521,7 @@ export function ReplayLabView() {
                       ? isHard
                         ? "border-rose-500 bg-rose-500/20 text-rose-100"
                         : "border-amber-500 bg-amber-500/15 text-amber-100"
-                      : "border-zinc-800 bg-zinc-950/60 text-zinc-500"
+                      : "border-[#1F2430] bg-[#090B0F] text-zinc-500"
                   }`}
                 >
                   <div className="flex items-center justify-between">
@@ -546,7 +546,7 @@ export function ReplayLabView() {
                   EXIT Triggered · {playback.summary.leadTimeSec ?? 0}s /{" "}
                   {playback.summary.leadBlocks ?? 0} blocks before collapse
                 </span>
-                <span className="rounded-md bg-zinc-950 px-2 py-0.5 font-mono text-[11px] text-emerald-300">
+                <span className="rounded-md bg-[#090B0F] px-2 py-0.5 font-mono text-[11px] text-emerald-300">
                   SHA-256: {playback.triggerReceiptHash.slice(0, 16)}...
                   {playback.triggerReceiptHash.slice(-8)}
                 </span>
@@ -558,14 +558,14 @@ export function ReplayLabView() {
           )}
 
           {/* Chronological Event Tape */}
-          <div className="max-h-48 space-y-1.5 overflow-y-auto rounded-xl border border-zinc-800 bg-zinc-950/70 p-3">
+          <div className="max-h-48 space-y-1.5 overflow-y-auto rounded-xl border border-[#1F2430] bg-[#090B0F]/70 p-3">
             {playback.ticks
               .slice(0, tickIndex + 1)
               .reverse()
               .map((t) => (
                 <div
                   key={t.eventId}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-zinc-800/70 bg-zinc-900/60 px-3 py-2 text-xs"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#1F2430]/70 bg-[#0E1015] px-3 py-2 text-xs"
                 >
                   <div className="flex items-center gap-2">
                     <span
@@ -594,7 +594,7 @@ export function ReplayLabView() {
       {metrics && (
         <section className="space-y-4">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4">
+            <div className="rounded-2xl border border-[#1F2430] bg-[#0E1015] p-4">
               <p className="text-xs text-zinc-500">Precision</p>
               <p className="mt-1 text-2xl font-semibold text-emerald-400">
                 {formatPct(metrics.precision)}
@@ -603,7 +603,7 @@ export function ReplayLabView() {
                 {metrics.tp} TP / {metrics.fp} FP
               </p>
             </div>
-            <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4">
+            <div className="rounded-2xl border border-[#1F2430] bg-[#0E1015] p-4">
               <p className="text-xs text-zinc-500">Recall (Rugs Caught)</p>
               <p className="mt-1 text-2xl font-semibold text-emerald-400">
                 {formatPct(metrics.recall)}
@@ -612,7 +612,7 @@ export function ReplayLabView() {
                 {metrics.tp} of {metrics.rugCount} rugs
               </p>
             </div>
-            <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4">
+            <div className="rounded-2xl border border-[#1F2430] bg-[#0E1015] p-4">
               <p className="text-xs text-zinc-500">False Positive Rate</p>
               <p className="mt-1 text-2xl font-semibold text-amber-300">
                 {formatPct(metrics.falsePositiveRate)}
@@ -621,7 +621,7 @@ export function ReplayLabView() {
                 {metrics.fp} of {metrics.healthyCount} healthy
               </p>
             </div>
-            <div className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4">
+            <div className="rounded-2xl border border-[#1F2430] bg-[#0E1015] p-4">
               <p className="text-xs text-zinc-500">Median Lead Time</p>
               <p className="mt-1 text-2xl font-semibold text-white">
                 {metrics.medianLeadTimeSec ?? 0}s
@@ -651,7 +651,7 @@ export function ReplayLabView() {
                   className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
                     filter === key
                       ? "bg-emerald-500 text-zinc-950"
-                      : "border border-zinc-800 bg-zinc-900 text-zinc-400 hover:text-white"
+                      : "border border-[#1F2430] bg-zinc-900 text-zinc-400 hover:text-white"
                   }`}
                 >
                   {label}
@@ -662,9 +662,9 @@ export function ReplayLabView() {
           </div>
 
           {/* Calibration Table */}
-          <div className="overflow-x-auto rounded-2xl border border-zinc-800 bg-zinc-900/50">
+          <div className="overflow-x-auto rounded-2xl border border-[#1F2430] bg-[#0E1015]">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-zinc-800 bg-zinc-950/70 text-[11px] uppercase tracking-wider text-zinc-500">
+              <thead className="border-b border-[#1F2430] bg-[#090B0F]/70 text-[11px] uppercase tracking-wider text-zinc-500">
                 <tr>
                   <th className="px-4 py-3">Token</th>
                   <th className="px-4 py-3">DEX</th>
