@@ -7,12 +7,13 @@ import { CgAttribution } from "@shear/cg/attribution";
 import type { Guard } from "@shear/db";
 import type { WalletHoldingRisk, WalletScanResult } from "@/lib/scanner";
 import { GuardSettingsDrawer } from "./GuardSettingsDrawer";
+import { ReplayLabView } from "./ReplayLabView";
 import { RiskCard } from "./RiskCard";
 import { StonkPoolsView } from "./StonkPoolsView";
 
 const DEMO_WALLET = "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU";
 
-type DashboardTab = "scanner" | "stonks";
+type DashboardTab = "scanner" | "stonks" | "replay";
 
 function formatUsd(value: number): string {
   return new Intl.NumberFormat("en-US", {
@@ -149,7 +150,7 @@ export function ShearDashboard() {
         </header>
 
         {/* Primary Tab Switcher */}
-        <nav aria-label="Shear views" className="flex items-center gap-2">
+        <nav aria-label="Shear views" className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => setActiveTab("scanner")}
@@ -172,9 +173,22 @@ export function ShearDashboard() {
           >
             Stonk Pools (MEME / TSLAx)
           </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("replay")}
+            className={`rounded-xl px-4 py-2 text-sm font-semibold transition-colors ${
+              activeTab === "replay"
+                ? "bg-rose-500 text-white"
+                : "border border-zinc-800 bg-zinc-900/60 text-zinc-300 hover:border-zinc-700"
+            }`}
+          >
+            Replay Lab (60-Token Proof)
+          </button>
         </nav>
 
-        {activeTab === "stonks" ? (
+        {activeTab === "replay" ? (
+          <ReplayLabView />
+        ) : activeTab === "stonks" ? (
           <StonkPoolsView
             guardsByPool={guardsByPool}
             onConfigureGuard={(h, g) => setDrawerTarget({ holding: h, guard: g })}

@@ -18,7 +18,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "build": "npm run build --workspace=@shear/core && npm run build --workspace=@shear/cg && npm run build --workspace=@shear/db && npm run build --workspace=@shear/worker && npm run build --workspace=@shear/web",
-    "spike:latency": "tsx scripts/spike-latency.ts"
+    "spike:latency": "tsx scripts/spike-latency.ts",
+    "replay:ingest": "tsx scripts/ingest-replay.ts",
+    "replay:calibrate": "tsx scripts/calibrate-replay.ts"
   },
   "devDependencies": {
     "@types/node": "^20.17.10",
