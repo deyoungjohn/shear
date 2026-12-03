@@ -20,11 +20,11 @@ export default function RootLayout({
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
         <link
-          href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-screen bg-[#07080B] font-sans text-[#F3F5F8] antialiased selection:bg-emerald-500/25 selection:text-emerald-200">
+      <body className="min-h-screen bg-[#07060D] font-sans text-white antialiased selection:bg-[#8C52FF]/35 selection:text-white">
         <SolanaWalletProvider>{children}</SolanaWalletProvider>
       </body>
     </html>
