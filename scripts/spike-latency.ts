@@ -11,6 +11,8 @@ import {
   type SpikeBenchmarkReport
 } from "./spike-latency-lib.js";
 
+const STALE_SNAPSHOT_GRACE_MS = 15_000;
+
 interface CliOptions {
   pumpswapPool?: string;
   meteoraPool?: string;
@@ -174,6 +176,8 @@ async function main(): Promise<void> {
 
   const latencySamplesMs: number[] = [];
   let wsTradesObserved = 0;
+  let ignoredStaleSnapshots = 0;
+  let subscribedAtMs = Date.now();
 
   await new Promise<void>((resolve) => {
     const ws = new WebSocket(wsUrl.toString());
@@ -189,6 +193,7 @@ async function main(): Promise<void> {
     const timer = setTimeout(finish, opts.durationSec * 1000);
 
     ws.on("open", () => {
+      subscribedAtMs = Date.now();
       const identifier = JSON.stringify({ channel: "OnchainTrade" });
       ws.send(JSON.stringify({ command: "subscribe", identifier }));
       ws.send(
@@ -215,6 +220,15 @@ async function main(): Promise<void> {
       const sample = parseOnchainTradePayload(parsedJson, receivedAtMs);
       if (!sample) return;
 
+      // FL-011: Ignore CoinGecko's initial stale last-trade snapshot upon subscribe
+      if (
+        sample.blockTimestampMs !== null &&
+        sample.blockTimestampMs < subscribedAtMs - STALE_SNAPSHOT_GRACE_MS
+      ) {
+        ignoredStaleSnapshots += 1;
+        return;
+      }
+
       wsTradesObserved += 1;
 
       if (sample.wsLatencyMs !== null) {
@@ -229,6 +243,10 @@ async function main(): Promise<void> {
           slotCache.set(sample.bn, blockTimeMs);
         }
         if (blockTimeMs !== null) {
+          if (blockTimeMs < subscribedAtMs - STALE_SNAPSHOT_GRACE_MS) {
+            ignoredStaleSnapshots += 1;
+            return;
+          }
           latencySamplesMs.push(Math.max(0, receivedAtMs - blockTimeMs));
         }
       }
@@ -243,6 +261,12 @@ async function main(): Promise<void> {
       resolve();
     });
   });
+
+  if (ignoredStaleSnapshots > 0) {
+    console.log(
+      `[spike:latency] Ignored ${ignoredStaleSnapshots} stale pre-subscription trade snapshot(s) (FL-011).`
+    );
+  }
 
   const report: SpikeBenchmarkReport = {
     timestampIso: new Date().toISOString(),
