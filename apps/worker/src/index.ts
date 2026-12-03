@@ -13,12 +13,17 @@ export {
   AutoExitExecutor,
   AutoExitPolicyError,
   DEFAULT_JUPITER_BASE_URL,
+  DEFAULT_SOLANA_MAINNET_RPC,
+  parseSolanaPrivateKey,
   validateAutoExitPolicy,
   type AutoExitExecutionRequest,
   type AutoExitExecutionResult,
   type AutoExitExecutorOptions,
   type AutoExitGuardPolicy,
-  type AutoExitPolicyCheckInput
+  type AutoExitPolicyCheckInput,
+  type DelegationAllowanceChecker,
+  type DelegationAllowanceInfo,
+  type DelegationMode
 } from "./auto-executor.js";
 export {
   CreditBudgetMonitor,
@@ -98,7 +103,7 @@ export function getWorkerInfo(): {
 } {
   return {
     service: "@shear/worker",
-    phase: "phase-6-execution-blinks",
+    phase: "phase-8-agent-hardening-fuzz",
     supportedDexes: SUPPORTED_DEXES
   };
 }

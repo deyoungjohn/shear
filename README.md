@@ -16,8 +16,8 @@ Static pre-buy safety checkmarks fail on Solana's long-tail DEXes: unlocked LP s
 
 Shear is built around the core `AI Agents` reliability standard — **does it act reliably on its own, and are its answers grounded in data?**
 - **100% Deterministic Risk Math (`@shear/core`):** All `WARN` (`score >= 40`) and `EXIT` (`score >= 70` or Hard Tripwire A `>= 30%` LP removed) decisions are pure, side-effect-free, time-decayed TypeScript — zero LLM hallucination in trade execution.
-- **Strictly Grounded Advisory Rationales:** The LLM (`OPENAI_API_KEY` or `GEMINI_API_KEY`, with instant deterministic template fallback) ONLY writes a concise 1–2 sentence incident summary citing exact block numbers, USD removed, and sell ratios.
-- **Policy-Bounded Autonomy (`Watch` / `Ask` / `Auto`):** Users choose non-custodial alerts (`Watch`), 1-tap **Solana Actions / Blinks** (`Ask`), or policy-bounded `Auto` exits strictly restricted to swapping guarded mints into `USDC` or `SOL` back to the owner's wallet.
+- **Strictly Grounded Advisory Rationales:** The LLM (`OPENROUTER_API_KEY`, `OPENAI_API_KEY`, or `GEMINI_API_KEY`, with instant deterministic template fallback) ONLY writes a concise 1–2 sentence incident summary citing exact block numbers, USD removed, and sell ratios.
+- **Policy-Bounded Autonomy (`Watch` / `Ask` / `Auto`):** Users choose non-custodial alerts (`Watch`), 1-tap **Solana Actions / Blinks** (`Ask`), or two-wallet SPL `Approve` delegated `Auto` exits strictly restricted to swapping guarded mints into `USDC` or `SOL` back to the owner's wallet.
 
 ---
 
@@ -30,7 +30,7 @@ flowchart LR
   API --> CG1["CoinGecko REST: Balances, Token Info, Top Holders, Dev PnL, Megafilter"]
   API --> DB[("Postgres (Drizzle) + Upstash Redis")]
 
-  subgraph WORKER["Long-Running Shear Worker (Fly.io / Railway)"]
+  subgraph WORKER["Long-Running Shear Worker (Lightsail / Fly.io)"]
     WS["CoinGecko WS Manager: G1 Reserve, G2 Trade (txf), G5 PoolStats"]
     POLL["Reactive Cacheless Poller: liquidity_events (PumpSwap & Meteora DAMM v2)"]
     ENG["Deterministic Drain Velocity Engine (@shear/core) + Advisory LLM Rationale"]
@@ -41,7 +41,7 @@ flowchart LR
   DB <--> WORKER
 
   ENG -->|"Score 40-69 (WARN) or Ask Mode"| BLINK["Telegram Alert + 1-Tap Solana Blink (Jupiter Exit)"]
-  ENG -->|"Score >= 70 + Auto Mode"| EXEC["Policy-Bounded Auto Executor (SPL Approve -> Jupiter)"]
+  ENG -->|"Score >= 70 + Auto Mode"| EXEC["AgentSafetyGuard + 2-Wallet Auto Executor (SPL Approve -> Jupiter)"]
   BLINK --> SOL["Solana Mainnet + Verifiable Memo SHA-256 Receipt"]
   EXEC --> SOL
   SOL --> FE
@@ -61,7 +61,8 @@ Open `http://localhost:3000`. **Zero-config Demo Mode works out of the box:** ju
 ```bash
 npm run typecheck           # Strict TypeScript check across all 5 workspaces + scripts
 npm run lint                # ESLint check
-npm test                    # Full Vitest suite (57+ unit & integration tests)
+npm test                    # Full Vitest + fast-check adversarial fuzz suite
+npm run sim:tx              # Local SVM SPL Approve -> TransferChecked -> Memo -> Revoke simulation
 npm run replay:calibrate    # Run @shear/core DrainVelocityTracker across all 60 fixtures
 npm run audit:submission    # Automated Long Tail compliance, secret & attribution audit
 npm run qa:mainnet-blink    # End-to-end Solana Actions / Blinks & API verification
@@ -112,7 +113,7 @@ Shear is **100% Solana Mainnet-native with zero custom Anchor program deployment
 
 1. **Jupiter Swap API (`apps/web/src/lib/jupiter.ts`):** Quotes and builds optimal mainnet exit routes strictly into `USDC` (`EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v`) or `SOL` (`So11111111111111111111111111111111111111112`), enforcing user `slippage_bps` caps with a **fail-safe partial tranche fallback (`100% → 50% → 25%`)**.
 2. **Solana Actions / Blinks (`Ask` Mode — 100% Non-Custodial):** `GET /actions.json` and `GET/POST /api/actions/exit/[pool]` comply with Solana Actions `2.1.3` (`solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp`), returning 1-tap `Exit 100% → USDC`, `Exit 100% → SOL`, and `Exit 50% Tranche → USDC` transactions for Phantom, Solflare, and Backpack signing.
-3. **Policy-Bounded `Auto` Executor (`apps/worker/src/auto-executor.ts`):** Uses scoped mainnet SPL Token `Approve` delegation enforced by `validateAutoExitPolicy` (strictly requires `mode === "auto"`, `status === "active"`, `USDC`/`SOL` allowlist, and destination owner equal to `guard.walletAddress` — never third-party transfers).
+3. **True Two-Wallet SPL `Approve` Delegation (`Auto` Mode):** Users retain custody in **Wallet A** and sign a 1-click SPL Token `Approve` (or `Revoke`) in `GuardSettingsDrawer` granting a capped allowance to **Wallet B (Shear Agent Delegate)** (which holds only ~0.01–0.02 SOL for gas, zero user funds). Upon `EXIT`, `AutoExitExecutor` verifies on-chain allowance, pulls `<= approvedAmount` via SPL `TransferChecked`, and routes Jupiter swap proceeds strictly to **Wallet A's** `USDC`/`SOL` ATA (`destinationTokenAccount`).
 4. **Solana Memo Program Receipts (`packages/core/src/memo.ts`):** Every exit transaction appends a native `MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr` instruction containing `shear:v1:<64-char-sha256-receipt-hash>` (~0.000005 SOL base fee, permanently verifiable on Solscan), paired with a 15-minute post-exit **"USD Saved"** delta tracker.
 
 ---
@@ -131,6 +132,53 @@ The exact `@shear/core` `DrainVelocityTracker` (3-minute half-life decay across 
 
 ---
 
+## Autonomous Agent Guardrails & Battle-Testing
+
+### Two-Wallet Non-Custodial Delegation Flow
+```mermaid
+sequenceDiagram
+  participant A as User Wallet A (Holds Tokens)
+  participant UI as Shear UI + /api/delegate
+  participant B as Agent Delegate Wallet B (Gas SOL Only)
+  participant JUP as Jupiter Swap + Memo v2
+
+  UI->>A: 1-Click SPL Token Approve (capped raw allowance)
+  A-->>B: On-chain SPL Approve (User keeps full custody)
+  Note over B: Drain Velocity EXIT fires
+  B->>B: AgentSafetyGuard (kill switch, idempotency, cooldown, hourly cap, impact cap)
+  B->>JUP: SPL TransferChecked (<= allowance) + Memo(shear:v1:<sha256>)
+  JUP-->>A: USDC / SOL proceeds sent strictly to Wallet A's ATA
+```
+
+### Defense-in-Depth Autonomous Policy Guardrails (`packages/core/src/policy.ts`)
+
+| Guardrail | Env / Config | Enforcement Behavior | Failure Downgrade |
+| :--- | :--- | :--- | :--- |
+| **Emergency Kill Switch** | `AUTO_EXECUTOR_PAUSED=true` | Instantly halts all `Auto` swaps while keeping `Watch`/`Ask` live | Downgrades to urgent **`Ask` Blink** |
+| **Idempotency & Replay Protection** | `(guardId, receiptHash)` set | Same incident receipt can never trigger duplicate sells | Blocks replay (`DUPLICATE_RECEIPT`) |
+| **Per-Guard Cooldown** | `perGuardCooldownMs` (`300s`) | Max 1 `Auto` exit per guard per 5-minute window | Downgrades to **`Ask` Blink** |
+| **Global Circuit Breaker** | `MAX_AUTO_EXITS_PER_HOUR=10` | Rolling 1-hour global cap stops runaway agent loops | Downgrades to **`Ask` Blink** |
+| **Price-Impact Circuit Breaker** | `AUTO_MAX_PRICE_IMPACT_PCT=15` | Attempts `100% → 50% → 25%` tranche rescue; rejects if still `> 15%` | Downgrades to urgent **`Ask` Blink** |
+| **Owner-Only Destination & Allowlist** | Hardcoded in `@shear/core` | `USDC`/`SOL` mints only; `destinationTokenAccount === Wallet A ATA` | Hard reject (`AutoExitPolicyError`) |
+
+### Adversarial Fuzz Testing (`fast-check`) & SVM Simulation Findings
+- **Property-Based Fuzzing (`packages/core/test/fuzz.test.ts`, `apps/worker/test/policy-fuzz.test.ts` — 2,450+ randomized assertions):**
+  - `evaluatePoolRisk` (500 runs): never produces `NaN`, `Infinity`, or scores outside `[0, 100]` across `[-1e18, 1e18]` inputs.
+  - `Hard Tripwire A` (300 runs): `lpRemovedPct5m >= 30` **always** returns `action === "EXIT"` and `instantExitOverride === true`.
+  - `decayFactor(ageMs)` (500 runs): strictly within `(0, 1]` and monotonically non-increasing for all `ageMs >= 0`.
+  - `hashIncidentReceipt` (250 runs): invariant to JSON key insertion order; always emits a 64-char lowercase SHA-256 hex digest.
+  - `AgentSafetyGuard` (500 runs): **zero** bypassed non-`USDC`/non-`SOL` mints, mismatched destination owners, out-of-range slippage, over-cap price impacts, duplicate receipts, or active kill switches.
+  - SPL Wire Builders (200 runs): exact opcode (`4`, `5`, `12`) and u64 little-endian encoding across full `0..2^64-1` range.
+  - `AutoExitExecutor` Tranche Rescue (200 runs): always selects a valid tranche (`100 | 50 | 25`) within impact cap or downgrades cleanly to `Ask` Blink.
+- **SVM Transaction Simulation (`npm run sim:tx` — `scripts/sim-mainnet-tx.ts`):**
+  - **4/4 scenarios verified** with real `@solana/web3.js` transaction compilation, Ed25519 signature verification (`verifySignatures()`), SPL Token v1 opcode decoding, and atomic state rollback:
+    1. `SIM-1`: User Wallet A `SPL Approve` → Agent Wallet B `TransferChecked (<= allowance)` + `Solana Memo (shear:v1:<sha256>)` succeeds and verifies exact receipt hash.
+    2. `SIM-2`: Over-allowance pull (`> approvedAmount`) fails atomically with `InsufficientFunds (0x1)` and zero balance mutation.
+    3. `SIM-3`: Post-`SPL Revoke` pull of even `1` raw unit fails atomically with `OwnerMismatch (0x4)`.
+    4. `SIM-4`: Jupiter `destinationTokenAccount` PDA strictly isolates User Wallet A's `USDC` ATA from Agent Wallet B's ATA.
+
+---
+
 ## Screenshots & 3-Minute Demo Storyboard
 
 *(Drop screenshots/GIFs into `docs/screenshots/` before final submission)*
@@ -142,8 +190,8 @@ The exact `@shear/core` `DrainVelocityTracker` (3-minute half-life decay across 
 ### 3-Minute Demo Storyboard
 1. **0:00–0:30 (The Hook):** Show a Meteora DAMM v2 pool that looked "safe" before losing 88% of liquidity in minutes.
 2. **0:30–1:20 (Replay Lab Proof — $0 Spent):** Scrub trade-by-trade playback as `DEV_SELL` and `LP_REMOVE` light up red, Shear fires `EXIT` 145s early, and show the 60-token calibration table (`96.5%` precision / `93.3%` recall).
-3. **1:20–2:15 (Live Mainnet Execution — $2 Liquid Token Test):** Connect a mainnet burner wallet holding $2–$5 of BONK/WIF, tap the arriving 1-tap Solana Blink, and verify the Jupiter exit + `shear:v1:<sha256>` Memo receipt on Solscan.
-4. **2:15–3:00 (Stonk Pools & Close):** Showcase `MEME / TSLAx` Stonk Pool protection, `Auto` policy guardrails, and CoinGecko API attribution.
+3. **1:20–2:15 (Live Mainnet Execution — $2 Liquid Token Test):** Connect a mainnet burner wallet holding $2–$5 of BONK/WIF, tap the arriving 1-tap Solana Blink (or trigger 2-wallet SPL `Approve` Auto exit), and verify the Jupiter exit + `shear:v1:<sha256>` Memo receipt on Solscan.
+4. **2:15–3:00 (Stonk Pools & Close):** Showcase `MEME / TSLAx` Stonk Pool protection, `AgentSafetyGuard` battle-testing, and CoinGecko API attribution.
 
 ---
 

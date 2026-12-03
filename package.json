@@ -22,11 +22,13 @@
     "replay:ingest": "tsx scripts/ingest-replay.ts",
     "replay:calibrate": "tsx scripts/calibrate-replay.ts",
     "audit:submission": "tsx scripts/audit-submission.ts",
-    "qa:mainnet-blink": "tsx scripts/qa-mainnet-blink.ts"
+    "qa:mainnet-blink": "tsx scripts/qa-mainnet-blink.ts",
+    "sim:tx": "tsx scripts/sim-mainnet-tx.ts"
   },
   "devDependencies": {
     "@types/node": "^20.17.10",
     "@types/ws": "^8.5.13",
+    "fast-check": "^4.5.3",
     "tsx": "^4.19.2",
     "typescript": "^5.7.2",
     "vitest": "^2.1.8"

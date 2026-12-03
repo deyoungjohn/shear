@@ -58,3 +58,31 @@ export {
   parseShearMemo,
   type AllowedExitMint
 } from "./memo.js";
+
+export {
+  AgentSafetyGuard,
+  DEFAULT_AGENT_POLICY_CONFIG,
+  type AgentExecutionCheckInput,
+  type AgentPolicyConfig,
+  type AgentPolicyDecision,
+  type AgentSafetyGuardStats,
+  type PolicyRejectionCode
+} from "./policy.js";
+
+export {
+  ASSOCIATED_TOKEN_PROGRAM_ID,
+  ASSOCIATED_TOKEN_PROGRAM_ID_STR,
+  SPL_TOKEN_INSTRUCTION,
+  TOKEN_PROGRAM_ID,
+  TOKEN_PROGRAM_ID_STR,
+  buildSolanaMemoInstruction,
+  buildSplApproveInstruction,
+  buildSplRevokeInstruction,
+  buildSplTransferCheckedInstruction,
+  deriveAssociatedTokenAddress,
+  derivePublicKeyFromPrivateKey,
+  parseSolanaPrivateKey,
+  type SplApproveParams,
+  type SplRevokeParams,
+  type SplTransferCheckedParams
+} from "./spl-delegate.js";
