@@ -1,19 +1,48 @@
-/**
- * @shear/core — Shared domain types (Phase 1 shell).
- * Phase 4 will add the deterministic Drain Velocity Score engine and
- * SHA-256 incident receipt hashing here.
- */
+export {
+  DECAY_HALF_LIFE_MS,
+  DEFAULT_LP_REMOVE_THRESHOLD_PCT,
+  DEV_SELL_SUPPLY_THRESHOLD,
+  DEV_SELL_WINDOW_MS,
+  DrainVelocityTracker,
+  EXIT_THRESHOLD,
+  INSTANT_EXIT_LP_REMOVE_PCT,
+  LP_REMOVE_WINDOW_MS,
+  SELLER_SURGE_RATIO_THRESHOLD,
+  SELLER_SURGE_RESERVE_DROP_PCT,
+  SERIAL_RUGGER_MIN_EXITS,
+  SIGNAL_WEIGHTS,
+  SUPPORTED_DEXES,
+  WARN_THRESHOLD,
+  WHALE_EXIT_POSITION_THRESHOLD,
+  decayFactor,
+  evaluatePoolRisk,
+  isSupportedDex,
+  type ExitTarget,
+  type GuardMode,
+  type PoolRiskEvaluation,
+  type PoolRiskEvidence,
+  type PoolRiskSnapshot,
+  type PoolTrackingContext,
+  type RiskAction,
+  type RiskEngineConfig,
+  type RiskRuleName,
+  type SignalContribution,
+  type SupportedDex
+} from "./engine.js";
 
-export const SUPPORTED_DEXES = ["pumpswap", "meteora-damm-v2"] as const;
+export {
+  buildIncidentReceipt,
+  canonicalizeReceipt,
+  hashIncidentReceipt,
+  type BuildIncidentReceiptOptions,
+  type IncidentReceipt,
+  type IncidentReceiptEvidence
+} from "./receipt.js";
 
-export type SupportedDex = (typeof SUPPORTED_DEXES)[number];
-
-export type GuardMode = "watch" | "ask" | "auto";
-
-export type ExitTarget = "USDC" | "SOL";
-
-export type RiskAction = "OK" | "WARN" | "EXIT";
-
-export function isSupportedDex(dex: string): dex is SupportedDex {
-  return (SUPPORTED_DEXES as readonly string[]).includes(dex);
-}
+export {
+  buildDeterministicRationale,
+  generateIncidentRationale,
+  type GenerateRationaleOptions,
+  type IncidentRationaleResult,
+  type RationaleSource
+} from "./rationale.js";

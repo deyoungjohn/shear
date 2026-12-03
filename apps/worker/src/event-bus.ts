@@ -1,3 +1,5 @@
+import type { PoolRiskEvidence, RationaleSource, RiskAction } from "@shear/core";
+
 export interface ReserveUpdateEvent {
   type: "reserve_update";
   poolAddress: string;
@@ -49,6 +51,23 @@ export interface LiquidityRemoveEvent {
   timestampMs: number;
 }
 
+export interface RiskSignalEvent {
+  type: "risk_signal";
+  poolAddress: string;
+  dex: string;
+  score: number;
+  action: RiskAction;
+  primaryRule: string;
+  triggeredRules: string[];
+  instantExitOverride: boolean;
+  rationale: string;
+  rationaleSource: RationaleSource;
+  evidence: PoolRiskEvidence;
+  receiptHash: string;
+  blockNumber: number | null;
+  timestampMs: number;
+}
+
 export interface CreditBudgetEvent {
   type: "credit_budget";
   used: number;
@@ -75,6 +94,7 @@ export type ShearLiveEvent =
   | TradeEvent
   | PoolStatsEvent
   | LiquidityRemoveEvent
+  | RiskSignalEvent
   | CreditBudgetEvent
   | WorkerStatusEvent;
 
