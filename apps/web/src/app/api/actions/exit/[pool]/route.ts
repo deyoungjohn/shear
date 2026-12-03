@@ -45,7 +45,7 @@ export async function GET(request: Request, context: RouteContext) {
   return NextResponse.json(
     {
       type: "action",
-      icon: `${baseAppUrl}/favicon.ico`,
+      icon: `${baseAppUrl}/icon.svg`,
       title: `Shear Emergency Exit — ${symbol}`,
       description: `Drain Velocity Score ${score}/100 detected on pool ${pool}. Sign 1-tap Jupiter exit (max slippage ${slippageBps} bps, partial tranche fail-safe) with Solana Memo SHA-256 receipt.`,
       label: "Emergency Exit",
