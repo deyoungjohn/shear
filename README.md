@@ -98,7 +98,7 @@ All CoinGecko REST calls are routed strictly server-side through `packages/cg` (
 | **Live Seller Surge** | WS `OnchainPoolStats (G5)` | Rolling `m5` vs `h1` `sl`, `svo`, `bvo` sell-pressure asymmetry | Triggers `SELLER_SURGE` |
 | **Cacheless LP Drain Events** | `GET /onchain/networks/solana/pools/{pool}/liquidity_events` | **Hard-gated to `pumpswap` & `meteora-damm-v2`** (`UnsupportedDexError` on other DEXes) | **Reactive only** (`r` drop `>5%` or score `>=20`), no cache |
 | **Stonk Pool Discovery** | `GET /onchain/pools/megafilter` | `networks=solana&quote_token_preset=rwa_stock&dexes=meteora-damm-v2,pumpswap` (strictly omits `checks=no_honeypot`) | 5m Redis cache |
-| **Replay Lab Ingestion** | `GET /onchain/networks/solana/pools/{pool}/trades/range` | `include_anomalous=false`, validated `<= 30d` window | Persisted permanently in Postgres |
+| **Replay Lab Ingestion** | `GET /onchain/networks/solana/pools/{pool}/trades/range` | `include_anomalous=false` *(filters technical/indexing outliers, not wash trading)*, validated `<= 30d` window | Persisted permanently in Postgres |
 | **Credit Budget Guard** | `GET /key` | Tracks monthly Analyst credit consumption (`checkCreditBudget(80)`) | Polled every 10 minutes |
 
 ### Live CoinGecko Analyst Benchmark (Verified Dec 3, 2026)
@@ -134,7 +134,7 @@ The exact `@shear/core` `DrainVelocityTracker` (3-minute half-life decay across 
 
 ## Autonomous Agent Guardrails & Battle-Testing
 
-### Two-Wallet Non-Custodial Delegation Flow
+### Two-Wallet SPL `Approve` Delegation Flow
 ```mermaid
 sequenceDiagram
   participant A as User Wallet A (Holds Tokens)
@@ -149,6 +149,9 @@ sequenceDiagram
   B->>JUP: SPL TransferChecked (<= allowance) + Memo(shear:v1:<sha256>)
   JUP-->>A: USDC / SOL proceeds sent strictly to Wallet A's ATA
 ```
+
+> **Explicit Trust Boundary (`SPL Approve` vs. Non-Custodial `Ask` Mode):**  
+> At the raw Solana SPL Token program layer, `SPL Approve` cryptographically caps **which single token account** and **the exact maximum amount** a delegate can transfer (and supports instant on-chain `SPL Revoke`), **but SPL Token itself cannot enforce swap-only execution on-chain**. The swap-only (`USDC`/`SOL` back to Wallet A's ATA) rule is enforced by Shear's `AgentSafetyGuard` policy engine. For users who want zero server trust, **100% non-custodial `Ask` mode (1-tap Solana Blinks signed in Phantom/Solflare) is the default**; for `Auto` mode, we recommend either a low-balance guarded bag or a KMS policy-limited delegate signer (Privy/Turnkey) restricting signed transactions to Jupiter swaps + owner ATA.
 
 ### Defense-in-Depth Autonomous Policy Guardrails (`packages/core/src/policy.ts`)
 
