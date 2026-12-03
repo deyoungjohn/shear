@@ -1,6 +1,6 @@
 import type { PoolRiskEvaluation } from "./engine.js";
 
-export type RationaleSource = "openai" | "gemini" | "template";
+export type RationaleSource = "openrouter" | "openai" | "gemini" | "template";
 
 export interface IncidentRationaleResult {
   rationale: string;
@@ -9,6 +9,8 @@ export interface IncidentRationaleResult {
 
 export interface GenerateRationaleOptions {
   useLlm?: boolean;
+  openrouterApiKey?: string;
+  openrouterModel?: string;
   openaiApiKey?: string;
   geminiApiKey?: string;
   timeoutMs?: number;
@@ -103,8 +105,55 @@ export async function generateIncidentRationale(
 
   const fetchFn = options.fetchFn ?? fetch;
   const timeoutMs = options.timeoutMs ?? 4_000;
+  const openrouterKey = (options.openrouterApiKey ?? process.env.OPENROUTER_API_KEY ?? "").trim();
+  const openrouterModel = (
+    options.openrouterModel ??
+    process.env.OPENROUTER_MODEL ??
+    "nvidia/nemotron-nano-12b-v2-vl:free"
+  ).trim();
   const openaiKey = (options.openaiApiKey ?? process.env.OPENAI_API_KEY ?? "").trim();
   const geminiKey = (options.geminiApiKey ?? process.env.GEMINI_API_KEY ?? "").trim();
+
+  if (openrouterKey) {
+    try {
+      const res = await fetchWithTimeout(
+        fetchFn,
+        "https://openrouter.ai/api/v1/chat/completions",
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${openrouterKey}`,
+            "Content-Type": "application/json",
+            "HTTP-Referer": process.env.NEXT_PUBLIC_APP_URL?.trim() || "https://shear.incepture.dev",
+            "X-Title": "Shear"
+          },
+          body: JSON.stringify({
+            model: openrouterModel,
+            temperature: 0.1,
+            max_tokens: 120,
+            messages: [
+              {
+                role: "system",
+                content:
+                  "You write factual 1-2 sentence Solana liquidity-drain incident rationales grounded strictly in provided JSON evidence."
+              },
+              { role: "user", content: buildLlmPrompt(evaluation) }
+            ]
+          })
+        },
+        timeoutMs
+      );
+      if (res.ok) {
+        const json = (await res.json()) as {
+          choices?: Array<{ message?: { content?: string } }>;
+        };
+        const text = json.choices?.[0]?.message?.content?.trim();
+        if (text) return { rationale: text, source: "openrouter" };
+      }
+    } catch {
+      // Fall through to OpenAI, Gemini, or deterministic template
+    }
+  }
 
   if (openaiKey) {
     try {
