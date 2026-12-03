@@ -5,6 +5,7 @@
 **Shear** is an autonomous, deterministic liquidity-drain circuit breaker and exit agent for Solana **PumpSwap** and **Meteora DAMM v2** holders and LPs — built for **[Long Tail: a CoinGecko API Hackathon on Solana](https://superteam.fun/earn/hackathon/long-tail/)** (**Track: `AI Agents`**).
 
 - **Live App:** https://shear.incepture.dev
+- **Interactive Zero-Wallet Demo (60s):** https://shear.incepture.dev/demo *(built-in test wallet — no extension popup required)*
 - **Demo Video (≤3 min):** `https://<demo-video-url>` *(ready for Phase 7 recording)*
 - **Data Attribution:** Data by [CoinGecko API](https://www.coingecko.com/en/api)
 

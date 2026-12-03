@@ -11,6 +11,21 @@
       "import": "./dist/index.js",
       "default": "./dist/index.js"
     },
+    "./engine": {
+      "types": "./dist/engine.d.ts",
+      "import": "./dist/engine.js",
+      "default": "./dist/engine.js"
+    },
+    "./policy": {
+      "types": "./dist/policy.d.ts",
+      "import": "./dist/policy.js",
+      "default": "./dist/policy.js"
+    },
+    "./memo": {
+      "types": "./dist/memo.d.ts",
+      "import": "./dist/memo.js",
+      "default": "./dist/memo.js"
+    },
     "./spl-delegate": {
       "types": "./dist/spl-delegate.d.ts",
       "import": "./dist/spl-delegate.js",
