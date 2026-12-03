@@ -1,0 +1,26 @@
+[
+  {
+    "slug": "meteora-sample-rug-1",
+    "label": "rug",
+    "poolAddress": "G9YxfMcZQiW7EmsU1Asxuomcm5iQrBDKpbozuTM2iwne",
+    "tokenMint": "SafeRugMint11111111111111111111111111111111",
+    "tokenSymbol": "SAFERUG",
+    "dex": "meteora-damm-v2",
+    "developerAddress": "DevSafeRug111111111111111111111111111111111",
+    "totalSupply": 1000000,
+    "windowFromUnix": 1764200000,
+    "windowToUnix": 1764286400,
+    "isFeatured": true
+  },
+  {
+    "slug": "pumpswap-sample-healthy-1",
+    "label": "healthy",
+    "poolAddress": "PmSwpBonkZQiW7EmsU1Asxuomcm5iQrBDKpbozuTM2bn",
+    "tokenMint": "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+    "tokenSymbol": "BONK",
+    "dex": "pumpswap",
+    "windowFromUnix": 1764200000,
+    "windowToUnix": 1764286400,
+    "isFeatured": false
+  }
+]
