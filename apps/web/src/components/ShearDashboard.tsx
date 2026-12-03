@@ -8,8 +8,11 @@ import type { Guard } from "@shear/db";
 import type { WalletHoldingRisk, WalletScanResult } from "@/lib/scanner";
 import { GuardSettingsDrawer } from "./GuardSettingsDrawer";
 import { RiskCard } from "./RiskCard";
+import { StonkPoolsView } from "./StonkPoolsView";
 
 const DEMO_WALLET = "7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU";
+
+type DashboardTab = "scanner" | "stonks";
 
 function formatUsd(value: number): string {
   return new Intl.NumberFormat("en-US", {
@@ -22,6 +25,7 @@ function formatUsd(value: number): string {
 export function ShearDashboard() {
   const { publicKey, connected } = useWallet();
   const [mounted, setMounted] = useState(false);
+  const [activeTab, setActiveTab] = useState<DashboardTab>("scanner");
   const [walletInput, setWalletInput] = useState("");
   const [activeWallet, setActiveWallet] = useState<string | null>(null);
   const [scanResult, setScanResult] = useState<WalletScanResult | null>(null);
@@ -110,6 +114,8 @@ export function ShearDashboard() {
     return g && g.status === "active" ? sum + h.valueUsd : sum;
   }, 0);
 
+  const effectiveWalletForDrawer = activeWallet ?? publicKey?.toBase58() ?? DEMO_WALLET;
+
   return (
     <div className="mx-auto flex min-h-screen max-w-6xl flex-col justify-between px-4 py-8 sm:px-6 lg:px-8">
       <div className="space-y-8">
@@ -142,138 +148,173 @@ export function ShearDashboard() {
           </div>
         </header>
 
-        {/* Paste Wallet Search Bar + Demo Button */}
-        <section className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4 sm:p-5">
-          <form
-            onSubmit={handleFormSubmit}
-            className="flex flex-col gap-3 sm:flex-row"
+        {/* Primary Tab Switcher */}
+        <nav aria-label="Shear views" className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setActiveTab("scanner")}
+            className={`rounded-xl px-4 py-2 text-sm font-semibold transition-colors ${
+              activeTab === "scanner"
+                ? "bg-emerald-500 text-zinc-950"
+                : "border border-zinc-800 bg-zinc-900/60 text-zinc-300 hover:border-zinc-700"
+            }`}
           >
-            <input
-              type="text"
-              value={walletInput}
-              onChange={(e) => setWalletInput(e.target.value)}
-              placeholder="Paste any Solana wallet address (32–44 base58 chars)..."
-              aria-label="Solana wallet address"
-              className="flex-1 rounded-xl border border-zinc-800 bg-zinc-950 px-4 py-3 text-sm text-white placeholder-zinc-500 focus:border-emerald-500 focus:outline-none"
-            />
-            <div className="flex gap-2.5">
-              <button
-                type="submit"
-                disabled={loading || !walletInput.trim()}
-                className="rounded-xl bg-emerald-500 px-5 py-3 text-sm font-semibold text-zinc-950 transition-colors hover:bg-emerald-400 disabled:opacity-50"
-              >
-                {loading ? "Scanning..." : "Scan Wallet"}
-              </button>
-              <button
-                type="button"
-                disabled={loading}
-                onClick={() => void runScan(DEMO_WALLET, true)}
-                className="rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-3 text-sm font-medium text-zinc-200 transition-colors hover:border-zinc-600 hover:bg-zinc-800 disabled:opacity-50"
-              >
-                Try Demo Wallet
-              </button>
-            </div>
-          </form>
+            Wallet Scanner
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("stonks")}
+            className={`rounded-xl px-4 py-2 text-sm font-semibold transition-colors ${
+              activeTab === "stonks"
+                ? "bg-violet-500 text-white"
+                : "border border-zinc-800 bg-zinc-900/60 text-zinc-300 hover:border-zinc-700"
+            }`}
+          >
+            Stonk Pools (MEME / TSLAx)
+          </button>
+        </nav>
 
-          {error && (
-            <div className="mt-3 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-200">
-              {error}
-            </div>
-          )}
-
-          {scanResult?.source === "demo" && (
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-200">
-              <span>
-                <strong>Demo Mode:</strong>{" "}
-                {scanResult.notice ??
-                  "Displaying clearly labeled demo fixture holdings."}
-              </span>
-              <span className="font-mono text-[11px] text-amber-300/80">
-                {scanResult.walletAddress}
-              </span>
-            </div>
-          )}
-        </section>
-
-        {/* Summary Metrics Strip */}
-        <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-4">
-            <p className="text-xs font-medium text-zinc-500">Total Guarded Value</p>
-            <p className="mt-1 text-2xl font-semibold text-white">
-              {formatUsd(guardedValueUsd)}
-            </p>
-          </div>
-          <div className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-4">
-            <p className="text-xs font-medium text-zinc-500">High-Risk Holdings</p>
-            <p className="mt-1 text-2xl font-semibold text-rose-400">
-              {scanResult?.highRiskCount ?? 0}
-            </p>
-          </div>
-          <div className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-4">
-            <p className="text-xs font-medium text-zinc-500">Active Guards</p>
-            <p className="mt-1 text-2xl font-semibold text-emerald-400">
-              {activeGuardsCount}
-            </p>
-          </div>
-          <div className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-4">
-            <p className="text-xs font-medium text-zinc-500">Supported Pools</p>
-            <p className="mt-1 text-2xl font-semibold text-zinc-100">
-              {scanResult?.supportedPoolCount ?? 0}
-            </p>
-          </div>
-        </section>
-
-        {/* Holdings Risk Card Grid */}
-        {scanResult ? (
-          scanResult.holdings.length > 0 ? (
-            <section className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h2 className="text-base font-semibold text-white">
-                  Detected Holdings ({scanResult.holdings.length}) ·{" "}
-                  <span className="text-zinc-400">
-                    {formatUsd(scanResult.totalValueUsd)} total
-                  </span>
-                </h2>
-                <span className="text-xs text-zinc-500">
-                  Source:{" "}
-                  <strong className="uppercase text-zinc-300">
-                    {scanResult.source}
-                  </strong>
-                </span>
-              </div>
-
-              <div className="grid gap-4 md:grid-cols-2">
-                {scanResult.holdings.map((holding) => (
-                  <RiskCard
-                    key={`${holding.poolAddress}-${holding.tokenMint}`}
-                    holding={holding}
-                    guard={guardsByPool.get(holding.poolAddress)}
-                    onConfigureGuard={(h, g) => setDrawerTarget({ holding: h, guard: g })}
-                  />
-                ))}
-              </div>
-            </section>
-          ) : (
-            <section className="rounded-2xl border border-dashed border-zinc-800 bg-zinc-900/30 p-10 text-center">
-              <p className="text-sm font-medium text-zinc-300">
-                No qualifying non-dust SPL token holdings found for this wallet.
-              </p>
-              <p className="mt-1 text-xs text-zinc-500">
-                Zero-liquidity dust tokens are automatically filtered out.
-              </p>
-            </section>
-          )
+        {activeTab === "stonks" ? (
+          <StonkPoolsView
+            guardsByPool={guardsByPool}
+            onConfigureGuard={(h, g) => setDrawerTarget({ holding: h, guard: g })}
+          />
         ) : (
-          <section className="rounded-2xl border border-dashed border-zinc-800 bg-zinc-900/30 p-10 text-center">
-            <p className="text-base font-medium text-zinc-200">
-              Connect Phantom / Solflare / Backpack, paste a Solana address, or try
-              the Demo Wallet.
-            </p>
-            <p className="mt-1.5 text-xs text-zinc-500">
-              Shear inspects developer holdings, serial-rugger PnL history, top-10
-              concentration, and PumpSwap / Meteora DAMM v2 pool depth.
-            </p>
-          </section>
+          <>
+            {/* Paste Wallet Search Bar + Demo Button */}
+            <section className="rounded-2xl border border-zinc-800 bg-zinc-900/60 p-4 sm:p-5">
+              <form
+                onSubmit={handleFormSubmit}
+                className="flex flex-col gap-3 sm:flex-row"
+              >
+                <input
+                  type="text"
+                  value={walletInput}
+                  onChange={(e) => setWalletInput(e.target.value)}
+                  placeholder="Paste any Solana wallet address (32–44 base58 chars)..."
+                  aria-label="Solana wallet address"
+                  className="flex-1 rounded-xl border border-zinc-800 bg-zinc-950 px-4 py-3 text-sm text-white placeholder-zinc-500 focus:border-emerald-500 focus:outline-none"
+                />
+                <div className="flex gap-2.5">
+                  <button
+                    type="submit"
+                    disabled={loading || !walletInput.trim()}
+                    className="rounded-xl bg-emerald-500 px-5 py-3 text-sm font-semibold text-zinc-950 transition-colors hover:bg-emerald-400 disabled:opacity-50"
+                  >
+                    {loading ? "Scanning..." : "Scan Wallet"}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={loading}
+                    onClick={() => void runScan(DEMO_WALLET, true)}
+                    className="rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-3 text-sm font-medium text-zinc-200 transition-colors hover:border-zinc-600 hover:bg-zinc-800 disabled:opacity-50"
+                  >
+                    Try Demo Wallet
+                  </button>
+                </div>
+              </form>
+
+              {error && (
+                <div className="mt-3 rounded-xl border border-rose-500/40 bg-rose-500/10 px-4 py-2.5 text-xs text-rose-200">
+                  {error}
+                </div>
+              )}
+
+              {scanResult?.source === "demo" && (
+                <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-200">
+                  <span>
+                    <strong>Demo Mode:</strong>{" "}
+                    {scanResult.notice ??
+                      "Displaying clearly labeled demo fixture holdings."}
+                  </span>
+                  <span className="font-mono text-[11px] text-amber-300/80">
+                    {scanResult.walletAddress}
+                  </span>
+                </div>
+              )}
+            </section>
+
+            {/* Summary Metrics Strip */}
+            <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-4">
+                <p className="text-xs font-medium text-zinc-500">Total Guarded Value</p>
+                <p className="mt-1 text-2xl font-semibold text-white">
+                  {formatUsd(guardedValueUsd)}
+                </p>
+              </div>
+              <div className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-4">
+                <p className="text-xs font-medium text-zinc-500">High-Risk Holdings</p>
+                <p className="mt-1 text-2xl font-semibold text-rose-400">
+                  {scanResult?.highRiskCount ?? 0}
+                </p>
+              </div>
+              <div className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-4">
+                <p className="text-xs font-medium text-zinc-500">Active Guards</p>
+                <p className="mt-1 text-2xl font-semibold text-emerald-400">
+                  {activeGuardsCount}
+                </p>
+              </div>
+              <div className="rounded-2xl border border-zinc-800 bg-zinc-900/50 p-4">
+                <p className="text-xs font-medium text-zinc-500">Supported Pools</p>
+                <p className="mt-1 text-2xl font-semibold text-zinc-100">
+                  {scanResult?.supportedPoolCount ?? 0}
+                </p>
+              </div>
+            </section>
+
+            {/* Holdings Risk Card Grid */}
+            {scanResult ? (
+              scanResult.holdings.length > 0 ? (
+                <section className="space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h2 className="text-base font-semibold text-white">
+                      Detected Holdings ({scanResult.holdings.length}) ·{" "}
+                      <span className="text-zinc-400">
+                        {formatUsd(scanResult.totalValueUsd)} total
+                      </span>
+                    </h2>
+                    <span className="text-xs text-zinc-500">
+                      Source:{" "}
+                      <strong className="uppercase text-zinc-300">
+                        {scanResult.source}
+                      </strong>
+                    </span>
+                  </div>
+
+                  <div className="grid gap-4 md:grid-cols-2">
+                    {scanResult.holdings.map((holding) => (
+                      <RiskCard
+                        key={`${holding.poolAddress}-${holding.tokenMint}`}
+                        holding={holding}
+                        guard={guardsByPool.get(holding.poolAddress)}
+                        onConfigureGuard={(h, g) => setDrawerTarget({ holding: h, guard: g })}
+                      />
+                    ))}
+                  </div>
+                </section>
+              ) : (
+                <section className="rounded-2xl border border-dashed border-zinc-800 bg-zinc-900/30 p-10 text-center">
+                  <p className="text-sm font-medium text-zinc-300">
+                    No qualifying non-dust SPL token holdings found for this wallet.
+                  </p>
+                  <p className="mt-1 text-xs text-zinc-500">
+                    Zero-liquidity dust tokens are automatically filtered out.
+                  </p>
+                </section>
+              )
+            ) : (
+              <section className="rounded-2xl border border-dashed border-zinc-800 bg-zinc-900/30 p-10 text-center">
+                <p className="text-base font-medium text-zinc-200">
+                  Connect Phantom / Solflare / Backpack, paste a Solana address, or try
+                  the Demo Wallet.
+                </p>
+                <p className="mt-1.5 text-xs text-zinc-500">
+                  Shear inspects developer holdings, serial-rugger PnL history, top-10
+                  concentration, and PumpSwap / Meteora DAMM v2 pool depth.
+                </p>
+              </section>
+            )}
+          </>
         )}
       </div>
 
@@ -285,9 +326,9 @@ export function ShearDashboard() {
         <CgAttribution />
       </footer>
 
-      {drawerTarget && activeWallet && (
+      {drawerTarget && (
         <GuardSettingsDrawer
-          walletAddress={activeWallet}
+          walletAddress={effectiveWalletForDrawer}
           holding={drawerTarget.holding}
           existingGuard={drawerTarget.guard}
           onClose={() => setDrawerTarget(null)}

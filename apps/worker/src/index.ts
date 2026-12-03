@@ -5,6 +5,7 @@ import { createEventBusFromEnv, type EventBus, type ShearLiveEvent } from "./eve
 import { GuardSyncLoop, createPoolSourceFromEnv } from "./guard-sync.js";
 import { createHealthServer } from "./health.js";
 import { ReactiveLiquidityPoller } from "./reactive-poller.js";
+import { WorkerRiskPipeline, createDbSignalPersisterFromEnv } from "./risk-pipeline.js";
 import { CoinGeckoWsManager } from "./ws-manager.js";
 
 export {
@@ -25,6 +26,7 @@ export {
   type LiquidityRemoveEvent,
   type PoolStatsEvent,
   type ReserveUpdateEvent,
+  type RiskSignalEvent,
   type ShearLiveEvent,
   type TradeEvent,
   type WorkerStatusEvent
@@ -43,6 +45,12 @@ export {
   type ReactivePollerOptions,
   type ReactiveTriggerInput
 } from "./reactive-poller.js";
+export {
+  WorkerRiskPipeline,
+  createDbSignalPersisterFromEnv,
+  type SignalPersister,
+  type WorkerRiskPipelineOptions
+} from "./risk-pipeline.js";
 export {
   CoinGeckoWsManager,
   DEFAULT_CG_WS_URL,
@@ -63,15 +71,15 @@ export function getWorkerInfo(): {
 } {
   return {
     service: "@shear/worker",
-    phase: "phase-3-ws-worker",
+    phase: "phase-4-risk-engine-wired",
     supportedDexes: SUPPORTED_DEXES
   };
 }
 
 export interface WorkerRuntimeOptions {
-  /** Phase 4 hook: return current Drain Velocity Score for a pool */
+  /** Optional custom score override; defaults to live DrainVelocityTracker score */
   getPoolRiskScore?: (poolAddress: string) => number;
-  /** Phase 4 hook: subscribe to every normalized live event */
+  /** Optional additional subscriber for every normalized live event */
   onNormalizedEvent?: (event: ShearLiveEvent) => void | Promise<void>;
   eventBus?: EventBus;
 }
@@ -85,7 +93,7 @@ export function startWorkerFromEnv(options: WorkerRuntimeOptions = {}): {
       [
         "[@shear/worker] CG_PRO_API_KEY is not configured.",
         "Set CG_PRO_API_KEY (and optionally DATABASE_URL, UPSTASH_REDIS_REST_URL/TOKEN, WORKER_WATCH_POOLS)",
-        "to start the live CoinGecko WS (G1, G2 txf, G5) & reactive liquidity_events worker.",
+        "to start the live CoinGecko WS (G1, G2 txf, G5), Drain Velocity Engine & reactive liquidity_events worker.",
         "Exiting gracefully without error (DEC-005)."
       ].join("\n")
     );
@@ -101,10 +109,25 @@ export function startWorkerFromEnv(options: WorkerRuntimeOptions = {}): {
   const eventBus = options.eventBus ?? createEventBusFromEnv();
   const cgClient = createCoinGeckoClient({ apiKey });
 
+  const riskPipeline = new WorkerRiskPipeline({
+    eventBus,
+    persistSignal: createDbSignalPersisterFromEnv()
+  });
+
+  const getScore = (poolAddress: string) =>
+    options.getPoolRiskScore
+      ? options.getPoolRiskScore(poolAddress)
+      : riskPipeline.getCurrentScore(poolAddress);
+
   const poller = new ReactiveLiquidityPoller({
     client: cgClient,
     eventBus,
-    onNormalizedEvent: options.onNormalizedEvent
+    onNormalizedEvent: async (event) => {
+      await riskPipeline.handleEvent(event);
+      if (options.onNormalizedEvent) {
+        await options.onNormalizedEvent(event);
+      }
+    }
   });
 
   const wsManager = new CoinGeckoWsManager({
@@ -112,13 +135,17 @@ export function startWorkerFromEnv(options: WorkerRuntimeOptions = {}): {
     wsUrl: process.env.CG_WS_URL,
     eventBus,
     onNormalizedEvent: async (event) => {
-      if (event.type === "reserve_update") {
-        const currentScore = options.getPoolRiskScore?.(event.poolAddress) ?? 0;
+      await riskPipeline.handleEvent(event);
+
+      if (event.type === "reserve_update" || event.type === "trade" || event.type === "pool_stats") {
+        const reserveDropPct = event.type === "reserve_update" ? event.reserveDropPct : 0;
+        const currentScore = getScore(event.poolAddress);
         await poller.evaluateTrigger(event.poolAddress, event.dex, {
-          reserveDropPct: event.reserveDropPct,
+          reserveDropPct,
           currentScore
         });
       }
+
       if (options.onNormalizedEvent) {
         await options.onNormalizedEvent(event);
       }
