@@ -136,7 +136,7 @@ dc() {
   if [[ "$USE_TLS" == "true" ]]; then
     profile_args+=(--profile tls)
   fi
-  docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" "${profile_args[@]}" "$@"
+  DOCKER_BUILDKIT=1 COMPOSE_DOCKER_CLI_BUILD=1 docker compose --env-file "$ENV_FILE" -f "$COMPOSE_FILE" "${profile_args[@]}" "$@"
 }
 
 record_history() {

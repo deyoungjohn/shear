@@ -1,3 +1,4 @@
+# syntax=docker/dockerfile:1
 # Multi-stage Dockerfile for @shear/web (Next.js 15 App Router on AWS Lightsail)
 FROM node:20-slim AS builder
 WORKDIR /app
@@ -16,7 +17,8 @@ COPY packages/db/package.json ./packages/db/
 COPY apps/web/package.json ./apps/web/
 
 # --ignore-scripts skips unneeded native USB/Ledger node-gyp builds from wallet-adapter-wallets (FL-017)
-RUN npm ci --ignore-scripts --workspace=@shear/core --workspace=@shear/cg --workspace=@shear/db --workspace=@shear/web --include-workspace-root
+RUN --mount=type=cache,target=/root/.npm \
+  npm ci --ignore-scripts --prefer-offline --no-audit --no-fund --workspace=@shear/core --workspace=@shear/cg --workspace=@shear/db --workspace=@shear/web --include-workspace-root
 
 # Copy source code for web and its workspace dependencies
 COPY packages/core ./packages/core
@@ -24,7 +26,8 @@ COPY packages/cg ./packages/cg
 COPY packages/db ./packages/db
 COPY apps/web ./apps/web
 
-RUN npm run build --workspace=@shear/core \
+RUN --mount=type=cache,target=/app/apps/web/.next/cache \
+  npm run build --workspace=@shear/core \
   && npm run build --workspace=@shear/cg \
   && npm run build --workspace=@shear/db \
   && npm run build --workspace=@shear/web

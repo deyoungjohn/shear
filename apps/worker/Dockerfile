@@ -1,3 +1,4 @@
+# syntax=docker/dockerfile:1
 # Multi-stage Dockerfile for @shear/worker (Lightsail / Fly.io / Railway)
 FROM node:20-slim AS builder
 WORKDIR /app
@@ -9,7 +10,8 @@ COPY packages/cg/package.json ./packages/cg/
 COPY packages/db/package.json ./packages/db/
 COPY apps/worker/package.json ./apps/worker/
 
-RUN npm ci --ignore-scripts --workspace=@shear/core --workspace=@shear/cg --workspace=@shear/db --workspace=@shear/worker --include-workspace-root
+RUN --mount=type=cache,target=/root/.npm \
+  npm ci --ignore-scripts --prefer-offline --no-audit --no-fund --workspace=@shear/core --workspace=@shear/cg --workspace=@shear/db --workspace=@shear/worker --include-workspace-root
 
 # Copy source code for worker and its workspace dependencies
 COPY packages/core ./packages/core
