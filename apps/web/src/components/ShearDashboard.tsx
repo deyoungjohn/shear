@@ -27,21 +27,14 @@ function formatUsd(value: number): string {
 
 function ShearMark() {
   return (
-    <svg
-      width="20"
-      height="20"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M5 17L19 7" />
-      <path d="M5 7h8" />
-      <path d="M11 17h8" />
-    </svg>
+    /* eslint-disable-next-line @next/next/no-img-element */
+    <img
+      src="/shear-logo.svg"
+      alt="Shear logo"
+      width={24}
+      height={24}
+      className="h-6 w-6 shrink-0"
+    />
   );
 }
 
