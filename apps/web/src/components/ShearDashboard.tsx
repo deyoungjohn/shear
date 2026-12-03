@@ -125,9 +125,14 @@ export function ShearDashboard() {
         <header className="flex flex-col gap-4 border-b border-zinc-800 pb-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <div className="flex items-center gap-2.5">
-              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500 text-sm font-black text-zinc-950">
-                S
-              </span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/shear-logo.svg"
+                alt="Shear logo"
+                width={34}
+                height={34}
+                className="h-8 w-8 shrink-0"
+              />
               <h1 className="text-2xl font-semibold tracking-tight text-white">
                 Shear
               </h1>

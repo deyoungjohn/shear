@@ -32,8 +32,14 @@ export async function GET(request: Request, context: RouteContext) {
   const mint = searchParams.get("mint")?.trim() ?? "";
   const amount = searchParams.get("amount")?.trim() ?? "";
 
+  const envUrl = process.env.NEXT_PUBLIC_APP_URL?.trim() || "";
+  const forwardedHost = request.headers.get("x-forwarded-host")?.trim();
+  const forwardedProto = request.headers.get("x-forwarded-proto")?.trim() || "https";
+  const inferredOrigin = forwardedHost
+    ? `${forwardedProto}://${forwardedHost}`
+    : new URL(request.url).origin;
   const baseAppUrl = (
-    process.env.NEXT_PUBLIC_APP_URL?.trim() || new URL(request.url).origin
+    envUrl && !envUrl.includes("localhost") ? envUrl : inferredOrigin
   ).replace(/\/+$/, "");
 
   const extraParams = new URLSearchParams();
