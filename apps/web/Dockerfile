@@ -1,5 +1,5 @@
 # Multi-stage Dockerfile for @shear/web (Next.js 15 App Router on AWS Lightsail)
-FROM node:20-alpine AS builder
+FROM node:20-slim AS builder
 WORKDIR /app
 
 ARG NEXT_PUBLIC_APP_URL=https://shear.incepture.dev
@@ -15,7 +15,8 @@ COPY packages/cg/package.json ./packages/cg/
 COPY packages/db/package.json ./packages/db/
 COPY apps/web/package.json ./apps/web/
 
-RUN npm ci --workspace=@shear/core --workspace=@shear/cg --workspace=@shear/db --workspace=@shear/web --include-workspace-root
+# --ignore-scripts skips unneeded native USB/Ledger node-gyp builds from wallet-adapter-wallets (FL-017)
+RUN npm ci --ignore-scripts --workspace=@shear/core --workspace=@shear/cg --workspace=@shear/db --workspace=@shear/web --include-workspace-root
 
 # Copy source code for web and its workspace dependencies
 COPY packages/core ./packages/core
@@ -28,7 +29,7 @@ RUN npm run build --workspace=@shear/core \
   && npm run build --workspace=@shear/db \
   && npm run build --workspace=@shear/web
 
-FROM node:20-alpine AS runner
+FROM node:20-slim AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
@@ -51,6 +52,6 @@ COPY --from=builder /app/apps/web/.next ./apps/web/.next
 EXPOSE 3000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
-  CMD wget -qO- http://127.0.0.1:3000/actions.json || exit 1
+  CMD node -e "fetch('http://127.0.0.1:3000/actions.json').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 
 CMD ["npm", "run", "start", "--workspace=@shear/web"]

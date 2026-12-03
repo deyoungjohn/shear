@@ -1,5 +1,5 @@
-# Multi-stage Dockerfile for @shear/worker (Fly.io / Railway)
-FROM node:20-alpine AS builder
+# Multi-stage Dockerfile for @shear/worker (Lightsail / Fly.io / Railway)
+FROM node:20-slim AS builder
 WORKDIR /app
 
 # Copy root manifests and workspace package.json files
@@ -9,7 +9,7 @@ COPY packages/cg/package.json ./packages/cg/
 COPY packages/db/package.json ./packages/db/
 COPY apps/worker/package.json ./apps/worker/
 
-RUN npm ci --workspace=@shear/core --workspace=@shear/cg --workspace=@shear/db --workspace=@shear/worker --include-workspace-root
+RUN npm ci --ignore-scripts --workspace=@shear/core --workspace=@shear/cg --workspace=@shear/db --workspace=@shear/worker --include-workspace-root
 
 # Copy source code for worker and its workspace dependencies
 COPY packages/core ./packages/core
@@ -22,7 +22,7 @@ RUN npm run build --workspace=@shear/core \
   && npm run build --workspace=@shear/db \
   && npm run build --workspace=@shear/worker
 
-FROM node:20-alpine AS runner
+FROM node:20-slim AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 ENV WORKER_PORT=8080
@@ -41,6 +41,6 @@ COPY --from=builder /app/apps/worker/dist ./apps/worker/dist
 EXPOSE 8080
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
-  CMD wget -qO- http://127.0.0.1:8080/health || exit 1
+  CMD node -e "fetch('http://127.0.0.1:8080/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 
 CMD ["node", "apps/worker/dist/index.js"]
