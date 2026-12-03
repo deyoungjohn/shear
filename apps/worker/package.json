@@ -12,6 +12,12 @@
   },
   "dependencies": {
     "@shear/cg": "*",
-    "@shear/core": "*"
+    "@shear/core": "*",
+    "@shear/db": "*",
+    "drizzle-orm": "^0.38.3",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/ws": "^8.5.13"
   }
 }
