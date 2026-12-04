@@ -8,9 +8,15 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
+        display: [
+          '"Bricolage Grotesque"',
+          '"Inter"',
+          "-apple-system",
+          "BlinkMacSystemFont",
+          "sans-serif"
+        ],
         sans: [
-          '"Plus Jakarta Sans"',
-          "Inter",
+          '"Inter"',
           "-apple-system",
           "BlinkMacSystemFont",
           '"Segoe UI"',

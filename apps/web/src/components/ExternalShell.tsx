@@ -31,23 +31,17 @@ export function ExternalShell({
         Skip to main content
       </a>
 
-      <header
-        className={`z-40 w-full ${
-          transparentHeader
-            ? "absolute inset-x-0 top-0 bg-transparent"
-            : "sticky top-0 border-b border-white/[0.08] bg-black/90 backdrop-blur-md"
-        }`}
-      >
-        <div className="mx-auto flex h-20 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+      {/* Liquid-Glass Floating Header Bar (from liquid-glass-formula.md §4 .site-bar) */}
+      <header className="site-bar fixed inset-x-0 top-0 z-40 w-full">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <Link href="/" className="flex items-center gap-2.5 text-white">
-            <ShearLogo size={30} />
-            <span className="text-base font-bold uppercase tracking-[0.08em]">SHEAR</span>
+            <ShearLogo size={28} />
+            <span className="font-display text-lg font-bold uppercase tracking-[0.06em]">
+              SHEAR
+            </span>
           </Link>
 
-          <nav
-            aria-label="External navigation"
-            className="flex items-center gap-1 rounded-full border border-white/15 bg-white/[0.07] p-1.5 backdrop-blur-md"
-          >
+          <nav aria-label="External navigation" className="flex items-center gap-1">
             {EXTERNAL_NAV_TABS.map((tab) => {
               const active = pathname === tab.href;
               return (
@@ -55,10 +49,10 @@ export function ExternalShell({
                   key={tab.href}
                   href={tab.href}
                   aria-current={active ? "page" : undefined}
-                  className={`rounded-full px-4 py-1.5 text-xs font-medium transition-colors sm:text-sm ${
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors sm:px-4 sm:text-sm ${
                     active
-                      ? "bg-white/15 text-white"
-                      : "text-white/80 hover:bg-white/10 hover:text-white"
+                      ? "nav-pill-active text-white"
+                      : "text-white/75 hover:bg-[#8C52FF]/15 hover:text-white"
                   }`}
                 >
                   {tab.label}
@@ -69,7 +63,7 @@ export function ExternalShell({
 
           <Link
             href="/app"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-[#7C3AED] px-4 py-2.5 text-xs font-semibold text-white shadow-lg shadow-[#7C3AED]/30 transition-colors hover:bg-[#6D28D9] sm:px-5 sm:text-sm"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-[#7C3AED] px-4 py-2 text-xs font-semibold text-white shadow-lg shadow-[#7C3AED]/30 transition-colors hover:bg-[#6D28D9] sm:px-5 sm:text-sm"
           >
             <span>Launch App</span>
             <span aria-hidden="true">↗</span>
@@ -77,7 +71,7 @@ export function ExternalShell({
         </div>
       </header>
 
-      <div id="main-content" className="flex-1">
+      <div id="main-content" className={`flex-1 ${transparentHeader ? "" : "pt-16"}`}>
         {children}
       </div>
 
@@ -88,7 +82,9 @@ export function ExternalShell({
               <div>
                 <Link href="/" className="flex items-center gap-2.5 text-white">
                   <ShearLogo size={28} />
-                  <span className="text-base font-bold uppercase tracking-[0.08em]">SHEAR</span>
+                  <span className="font-display text-lg font-bold uppercase tracking-[0.06em]">
+                    SHEAR
+                  </span>
                 </Link>
                 <p className="mt-3 max-w-xs text-xs leading-relaxed text-[#9C96B8]">
                   Deterministic liquidity-drain circuit breaker and autonomous exit engine for
@@ -164,7 +160,7 @@ export function ExternalShell({
 
             <div
               aria-hidden="true"
-              className="mt-6 select-none overflow-hidden text-center text-7xl font-extrabold tracking-[0.24em] text-white/[0.05] sm:text-9xl"
+              className="font-display mt-6 select-none overflow-hidden text-center text-7xl font-extrabold tracking-[0.24em] text-white/[0.05] sm:text-9xl"
             >
               SHEAR
             </div>
