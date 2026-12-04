@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
 import { PublicKey, Transaction } from "@solana/web3.js";
 import type { ExitTarget, GuardMode } from "@shear/core";
@@ -60,7 +60,23 @@ export function GuardSettingsDrawer({
   onSaved,
   onDeleted
 }: GuardSettingsDrawerProps) {
+  const dialogRef = useRef<HTMLDialogElement | null>(null);
+  const titleId = useId();
   const { connection } = useConnection();
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (!dialog.open) {
+      dialog.showModal();
+    }
+    const handleClose = () => onClose();
+    dialog.addEventListener("close", handleClose);
+    return () => {
+      dialog.removeEventListener("close", handleClose);
+      if (dialog.open) dialog.close();
+    };
+  }, [onClose]);
   const { publicKey, sendTransaction } = useWallet();
 
   const [mode, setMode] = useState<GuardMode>(existingGuard?.mode ?? "ask");
@@ -269,20 +285,22 @@ export function GuardSettingsDrawer({
     : null;
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex justify-end bg-[#07080B]/80"
-      role="dialog"
-      aria-modal="true"
-      aria-label={`Guard settings for ${holding.symbol}`}
+    <dialog
+      ref={dialogRef}
+      aria-labelledby={titleId}
+      onClick={(e) => {
+        if (e.target === dialogRef.current) onClose();
+      }}
+      className="shear-drawer-dialog"
     >
-      <div className="flex h-full w-full max-w-md flex-col justify-between overflow-y-auto border-l border-[#1F2430] bg-[#0B0D12] p-6">
+      <div className="flex min-h-full w-full flex-col justify-between overflow-y-auto bg-black p-6">
         <form onSubmit={handleSave} className="space-y-6">
-          <div className="flex items-start justify-between gap-4 border-b border-[#1F2430] pb-4">
+          <div className="flex items-start justify-between gap-4 border-b border-white/10 pb-4">
             <div>
               <p className="text-xs font-medium uppercase  text-emerald-400">
                 Circuit Breaker Policy
               </p>
-              <h2 className="mt-1 text-xl font-semibold text-white">
+              <h2 id={titleId} className="mt-1 text-xl font-semibold text-white">
                 {holding.symbol} Guard Settings
               </h2>
               <p className="mt-0.5 truncate text-xs text-zinc-500">
@@ -292,7 +310,7 @@ export function GuardSettingsDrawer({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-[#1F2430] px-2.5 py-1 text-xs text-zinc-400 hover:border-zinc-700 hover:text-white"
+              className="rounded-lg border border-white/10 px-2.5 py-1 text-xs text-zinc-400 hover:border-zinc-700 hover:text-white"
             >
               Close
             </button>
@@ -314,7 +332,7 @@ export function GuardSettingsDrawer({
                   className={`w-full rounded-xl border p-3.5 text-left transition-colors ${
                     selected
                       ? "border-emerald-500 bg-emerald-500/10"
-                      : "border-[#1F2430] bg-[#0E1015] hover:border-zinc-700"
+                      : "border-white/10 bg-[#0A0A0E] hover:border-zinc-700"
                   }`}
                 >
                   <div className="flex items-center justify-between">
@@ -353,7 +371,7 @@ export function GuardSettingsDrawer({
                 </p>
               ) : (
                 <>
-                  <div className="rounded-lg border border-[#1F2430] bg-[#14171F]/80 px-3 py-2 text-xs">
+                  <div className="rounded-lg border border-white/10 bg-[#111118]/80 px-3 py-2 text-xs">
                     <span className="text-zinc-500">Agent Delegate (Wallet B): </span>
                     <code
                       className="font-mono text-emerald-300"
@@ -382,7 +400,7 @@ export function GuardSettingsDrawer({
                       inputMode="numeric"
                       value={allowanceRaw}
                       onChange={(e) => setAllowanceRaw(e.target.value.replace(/[^0-9]/g, ""))}
-                      className="w-full rounded-lg border border-[#1F2430] bg-[#14171F] px-3 py-1.5 font-mono text-xs text-white focus:border-emerald-500 focus:outline-none"
+                      className="w-full rounded-lg border border-white/10 bg-[#111118] px-3 py-1.5 font-mono text-xs text-white focus:border-emerald-500 focus:outline-none"
                     />
                   </div>
 
@@ -407,7 +425,7 @@ export function GuardSettingsDrawer({
                         type="button"
                         disabled={delegateBusy !== null}
                         onClick={handleSplRevoke}
-                        className="rounded-lg border border-zinc-700 bg-[#14171F] px-3 py-2 text-xs font-semibold text-zinc-200 transition-colors hover:border-rose-500/50 hover:text-rose-200 disabled:opacity-50"
+                        className="rounded-lg border border-zinc-700 bg-[#111118] px-3 py-2 text-xs font-semibold text-zinc-200 transition-colors hover:border-rose-500/50 hover:text-rose-200 disabled:opacity-50"
                       >
                         {delegateBusy === "revoke" ? "Revoking..." : "Revoke"}
                       </button>
@@ -454,7 +472,7 @@ export function GuardSettingsDrawer({
                   className={`rounded-xl border py-2.5 text-sm font-semibold transition-colors ${
                     exitTarget === target
                       ? "border-emerald-500 bg-emerald-500/15 text-emerald-200"
-                      : "border-[#1F2430] bg-[#0E1015] text-zinc-300 hover:border-zinc-700"
+                      : "border-white/10 bg-[#0A0A0E] text-zinc-300 hover:border-zinc-700"
                   }`}
                 >
                   {target}
@@ -485,7 +503,7 @@ export function GuardSettingsDrawer({
                   className={`flex-1 rounded-lg border py-1.5 text-xs font-medium ${
                     slippageBps === preset
                       ? "border-emerald-500 bg-emerald-500/15 text-emerald-200"
-                      : "border-[#1F2430] bg-[#14171F] text-zinc-400 hover:border-zinc-700"
+                      : "border-white/10 bg-[#111118] text-zinc-400 hover:border-zinc-700"
                   }`}
                 >
                   {preset}
@@ -500,7 +518,7 @@ export function GuardSettingsDrawer({
               step={10}
               value={slippageBps}
               onChange={(e) => setSlippageBps(Number(e.target.value))}
-              className="w-full rounded-lg border border-[#1F2430] bg-[#14171F] px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none"
+              className="w-full rounded-lg border border-white/10 bg-[#111118] px-3 py-2 text-sm text-white focus:border-emerald-500 focus:outline-none"
             />
           </div>
 
@@ -577,6 +595,6 @@ export function GuardSettingsDrawer({
           </div>
         </form>
       </div>
-    </div>
+    </dialog>
   );
 }

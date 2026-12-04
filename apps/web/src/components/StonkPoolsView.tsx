@@ -112,7 +112,7 @@ export function StonkPoolsView({
           {[1, 2, 3].map((k) => (
             <div
               key={k}
-              className="h-56 rounded-2xl border border-[#1F2430] bg-[#0E1015]"
+              className="h-56 rounded-2xl border border-white/10 bg-[#0A0A0E]"
             />
           ))}
         </div>
@@ -125,7 +125,7 @@ export function StonkPoolsView({
             return (
               <article
                 key={pool.poolAddress}
-                className="flex flex-col justify-between rounded-2xl border border-[#1F2430] bg-[#0E1015] p-5"
+                className="flex flex-col justify-between rounded-2xl border border-white/10 bg-[#0A0A0E] p-5"
               >
                 <div className="space-y-4">
                   <div className="flex items-start justify-between gap-2">
@@ -156,7 +156,7 @@ export function StonkPoolsView({
                     )}
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3 rounded-xl border border-[#1F2430]/80 bg-[#090B0F] p-3">
+                  <div className="grid grid-cols-2 gap-3 rounded-xl border border-white/10/80 bg-black p-3">
                     <div>
                       <p className="text-[11px] uppercase tracking-wider text-zinc-500">
                         LP Depth
@@ -180,7 +180,7 @@ export function StonkPoolsView({
                   </p>
                 </div>
 
-                <div className="mt-5 flex items-center justify-between gap-2 border-t border-[#1F2430]/80 pt-4">
+                <div className="mt-5 flex items-center justify-between gap-2 border-t border-white/10/80 pt-4">
                   <span className="truncate font-mono text-[11px] text-zinc-500">
                     {pool.poolAddress.slice(0, 8)}...{pool.poolAddress.slice(-4)}
                   </span>
@@ -192,7 +192,7 @@ export function StonkPoolsView({
                     }
                     className={`shrink-0 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
                       !pool.isSupportedDex
-                        ? "cursor-not-allowed border border-[#1F2430] bg-zinc-900 text-zinc-500"
+                        ? "cursor-not-allowed border border-white/10 bg-zinc-900 text-zinc-500"
                         : existingGuard
                           ? "border border-emerald-500/40 bg-emerald-500/15 text-emerald-200 hover:bg-emerald-500/25"
                           : "bg-emerald-500 text-zinc-950 hover:bg-emerald-400"

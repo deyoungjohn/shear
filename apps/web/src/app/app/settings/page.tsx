@@ -52,7 +52,7 @@ export default function AppSettingsPage() {
             </span>
           </div>
 
-          <div className="mt-4 rounded-xl border border-white/10 bg-[#0B0A14] p-4 font-mono text-xs">
+          <div className="mt-4 rounded-xl border border-white/10 bg-black p-4 font-mono text-xs">
             <p className="text-[#746F8C]">Delegate Public Key</p>
             <p className="mt-1 break-all text-white">
               {delegate?.delegatePubkey ?? "Not configured on server (safe dry-run mode active)"}
@@ -68,7 +68,7 @@ export default function AppSettingsPage() {
         </section>
 
         {/* AgentSafetyGuard Active Parameters */}
-        <section className="rounded-2xl border border-white/10 bg-[#12101F] p-6">
+        <section className="rounded-2xl border border-white/10 bg-[#0A0A0E] p-6">
           <h2 className="text-base font-semibold text-white">
             Active AgentSafetyGuard Policy Limits
           </h2>
@@ -83,7 +83,7 @@ export default function AppSettingsPage() {
             ].map((item) => (
               <div
                 key={item.label}
-                className="rounded-xl border border-white/10 bg-[#0B0A14] p-4"
+                className="rounded-xl border border-white/10 bg-black p-4"
               >
                 <p className="text-xs text-[#9C96B8]">{item.label}</p>
                 <p className="mt-1 font-mono text-sm font-semibold text-white">{item.value}</p>

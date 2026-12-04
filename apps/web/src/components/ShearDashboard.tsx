@@ -125,7 +125,7 @@ export function ShearDashboard() {
               onChange={(e) => setWalletInput(e.target.value)}
               placeholder="Paste any Solana wallet address (32–44 base58 chars)..."
               aria-label="Solana wallet address"
-              className="flex-1 rounded-xl border border-white/15 bg-[#090812] px-4 py-3 font-mono text-xs text-white placeholder-[#746F8C] focus:border-[#8C52FF] focus:outline-none"
+              className="flex-1 rounded-xl border border-white/15 bg-black px-4 py-3 font-mono text-xs text-white placeholder-[#746F8C] focus:border-[#8C52FF] focus:outline-none"
             />
             <div className="flex gap-2.5">
               <button
@@ -167,25 +167,25 @@ export function ShearDashboard() {
 
         {/* Summary KPI Strip */}
         <section className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-          <div className="rounded-2xl border border-white/10 bg-[#12101F] p-4">
+          <div className="rounded-2xl border border-white/10 bg-[#0A0A0E] p-4">
             <p className="text-xs text-[#9C96B8]">Total Guarded Value</p>
             <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-white">
               {formatUsd(guardedValueUsd)}
             </p>
           </div>
-          <div className="rounded-2xl border border-white/10 bg-[#12101F] p-4">
+          <div className="rounded-2xl border border-white/10 bg-[#0A0A0E] p-4">
             <p className="text-xs text-[#9C96B8]">High-Risk Holdings</p>
             <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-rose-400">
               {scanResult?.highRiskCount ?? 0}
             </p>
           </div>
-          <div className="rounded-2xl border border-white/10 bg-[#12101F] p-4">
+          <div className="rounded-2xl border border-white/10 bg-[#0A0A0E] p-4">
             <p className="text-xs text-[#9C96B8]">Active Guards</p>
             <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-[#C4F82A]">
               {activeGuardsCount}
             </p>
           </div>
-          <div className="rounded-2xl border border-white/10 bg-[#12101F] p-4">
+          <div className="rounded-2xl border border-white/10 bg-[#0A0A0E] p-4">
             <p className="text-xs text-[#9C96B8]">Supported Pools</p>
             <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-[#A78BFA]">
               {scanResult?.supportedPoolCount ?? 0}
@@ -221,7 +221,7 @@ export function ShearDashboard() {
               </div>
             </section>
           ) : (
-            <section className="rounded-2xl border border-dashed border-white/15 bg-[#12101F]/60 p-10 text-center">
+            <section className="rounded-2xl border border-dashed border-white/15 bg-[#0A0A0E]/60 p-10 text-center">
               <p className="text-sm font-medium text-white">
                 No qualifying non-dust SPL token holdings found for this wallet.
               </p>
@@ -231,7 +231,7 @@ export function ShearDashboard() {
             </section>
           )
         ) : (
-          <section className="rounded-2xl border border-dashed border-white/15 bg-[#12101F]/60 p-10 text-center">
+          <section className="rounded-2xl border border-dashed border-white/15 bg-[#0A0A0E]/60 p-10 text-center">
             <p className="text-sm font-medium text-white">
               Connect Phantom / Solflare / Backpack, paste a Solana address, or click Try Demo
               Wallet.

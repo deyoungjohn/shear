@@ -84,22 +84,26 @@ export function AppShell({ title, subtitle, children }: AppShellProps) {
   }, []);
 
   return (
-    <div className="flex min-h-screen bg-[#07060D] text-white">
-      {/* Left SaaS Sidebar */}
-      <aside className="hidden w-60 shrink-0 flex-col justify-between border-r border-white/[0.08] bg-[#0C0A17] p-4 lg:flex">
+    <div className="flex min-h-screen bg-black text-white">
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
+
+      {/* Left SaaS Sidebar — Solid Black with Violet Primary & Lime Secondary Accents */}
+      <aside className="hidden w-60 shrink-0 flex-col justify-between border-r border-white/[0.08] bg-black p-4 lg:flex">
         <div>
           <Link
             href="/"
-            className="flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-white transition-colors hover:bg-white/[0.04]"
+            className="flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-white transition-colors hover:bg-white/[0.05]"
           >
             <ShearLogo size={26} />
-            <span className="text-sm font-bold tracking-[0.08em] uppercase">SHEAR</span>
-            <span className="ml-auto rounded-md bg-[#C4F82A] px-1.5 py-0.5 text-[10px] font-bold text-[#090812]">
+            <span className="text-sm font-bold uppercase tracking-[0.08em]">SHEAR</span>
+            <span className="ml-auto rounded-md bg-[#C4F82A] px-1.5 py-0.5 text-[10px] font-bold text-black">
               MAINNET
             </span>
           </Link>
 
-          <p className="mt-6 px-2.5 text-[11px] font-semibold uppercase tracking-wider text-[#746F8C]">
+          <p className="mt-6 px-2.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
             Workspace
           </p>
 
@@ -110,10 +114,11 @@ export function AppShell({ title, subtitle, children }: AppShellProps) {
                 <Link
                   key={item.href}
                   href={item.href}
+                  aria-current={active ? "page" : undefined}
                   className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
                     active
                       ? "bg-[#7C3AED] text-white shadow-md shadow-[#7C3AED]/25"
-                      : "text-[#B4B0C8] hover:bg-white/[0.05] hover:text-white"
+                      : "text-zinc-400 hover:bg-white/[0.06] hover:text-white"
                   }`}
                 >
                   <SidebarIcon name={item.icon} />
@@ -127,20 +132,20 @@ export function AppShell({ title, subtitle, children }: AppShellProps) {
         <div className="space-y-3 border-t border-white/[0.08] pt-4">
           <Link
             href="/demo"
-            className="block rounded-xl border border-[#8C52FF]/35 bg-[#151129] p-3.5 transition-colors hover:border-[#8C52FF]/60"
+            className="block rounded-xl border border-[#8C52FF]/40 bg-[#0B0B10] p-3.5 transition-colors hover:border-[#8C52FF]"
           >
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold text-white">Interactive Demo</span>
-              <span className="rounded bg-[#C4F82A] px-1.5 py-0.5 text-[10px] font-bold text-[#090812]">
+              <span className="rounded bg-[#C4F82A] px-1.5 py-0.5 text-[10px] font-bold text-black">
                 60s
               </span>
             </div>
-            <p className="mt-1 text-[11px] leading-relaxed text-[#9C96B8]">
+            <p className="mt-1 text-[11px] leading-relaxed text-zinc-400">
               Test a simulated rug exit with a built-in test wallet.
             </p>
           </Link>
 
-          <div className="flex items-center justify-between px-1 text-xs text-[#746F8C]">
+          <div className="flex items-center justify-between px-1 text-xs text-zinc-500">
             <Link href="/how-it-works" className="hover:text-white">
               How it works
             </Link>
@@ -154,18 +159,17 @@ export function AppShell({ title, subtitle, children }: AppShellProps) {
         </div>
       </aside>
 
-      {/* Main Content Area */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        {/* Top SaaS Header Bar */}
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-white/[0.08] bg-[#0A0914]/90 px-4 backdrop-blur-md sm:px-6">
-          <div className="flex items-center gap-3 min-w-0">
+      {/* Main Content Area — Solid Black Canvas */}
+      <div className="flex min-w-0 flex-1 flex-col bg-black">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-white/[0.08] bg-black/95 px-4 backdrop-blur-md sm:px-6">
+          <div className="flex min-w-0 items-center gap-3">
             <Link href="/" className="flex items-center gap-2 lg:hidden">
               <ShearLogo size={24} />
             </Link>
             <div className="min-w-0">
               <h1 className="truncate text-base font-semibold text-white">{title}</h1>
               {subtitle && (
-                <p className="hidden truncate text-xs text-[#746F8C] sm:block">{subtitle}</p>
+                <p className="hidden truncate text-xs text-zinc-500 sm:block">{subtitle}</p>
               )}
             </div>
           </div>
@@ -173,22 +177,21 @@ export function AppShell({ title, subtitle, children }: AppShellProps) {
           <div className="flex items-center gap-2.5">
             <Link
               href="/demo"
-              className="hidden rounded-xl border border-white/15 bg-white/[0.05] px-3.5 py-2 text-xs font-medium text-white/90 transition-colors hover:bg-white/10 sm:inline-flex"
+              className="hidden rounded-xl border border-white/15 bg-[#0D0D12] px-3.5 py-2 text-xs font-medium text-white transition-colors hover:border-[#8C52FF]/50 sm:inline-flex"
             >
               Interactive Demo
             </Link>
             {mounted ? (
               <WalletMultiButton />
             ) : (
-              <div className="h-9 w-32 rounded-xl bg-[#1A162C]" />
+              <div className="h-9 w-32 rounded-xl bg-[#111116]" />
             )}
           </div>
         </header>
 
-        {/* Mobile Nav Bar */}
         <nav
           aria-label="Mobile app navigation"
-          className="flex gap-1.5 overflow-x-auto border-b border-white/[0.08] bg-[#0C0A17] px-4 py-2 lg:hidden"
+          className="flex gap-1.5 overflow-x-auto border-b border-white/[0.08] bg-black px-4 py-2 lg:hidden"
         >
           {SIDEBAR_ITEMS.map((item) => {
             const active = pathname === item.href;
@@ -196,10 +199,9 @@ export function AppShell({ title, subtitle, children }: AppShellProps) {
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={active ? "page" : undefined}
                 className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium ${
-                  active
-                    ? "bg-[#7C3AED] text-white"
-                    : "bg-white/[0.04] text-[#B4B0C8]"
+                  active ? "bg-[#7C3AED] text-white" : "bg-[#0D0D12] text-zinc-400"
                 }`}
               >
                 {item.label}
@@ -208,16 +210,21 @@ export function AppShell({ title, subtitle, children }: AppShellProps) {
           })}
         </nav>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        <main
+          id="main-content"
+          className="mx-auto w-full max-w-6xl flex-1 bg-black px-4 py-6 sm:px-6 lg:px-8"
+        >
           {children}
         </main>
 
-        <footer className="border-t border-white/[0.08] px-4 py-4 sm:px-6 lg:px-8">
+        <footer className="border-t border-white/[0.08] bg-black px-4 py-4 sm:px-6 lg:px-8">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
-            <span className="text-xs text-[#746F8C]">
+            <span className="text-xs text-zinc-500">
               Shear · Solana Mainnet PumpSwap &amp; Meteora DAMM v2
             </span>
-            <span className="font-mono text-[11px] text-[#746F8C]">Zero Custom Anchor · Mainnet</span>
+            <span className="font-mono text-[11px] text-zinc-500">
+              Zero Custom Anchor · Mainnet
+            </span>
           </div>
         </footer>
       </div>

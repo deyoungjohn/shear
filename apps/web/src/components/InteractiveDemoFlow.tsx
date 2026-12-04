@@ -402,10 +402,21 @@ export function InteractiveDemoFlow() {
   return (
     <ExternalShell>
       {/* Hero Banner */}
-      <section className="shear-hero-wave relative pb-12 pt-14">
+      <section className="relative overflow-hidden bg-black pb-12 pt-14">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/hero-bg.webp"
+          alt=""
+          aria-hidden="true"
+          width={1448}
+          height={1086}
+          fetchPriority="high"
+          decoding="async"
+          className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-center opacity-85"
+        />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-b from-transparent to-[#07060D]"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-b from-transparent to-black"
         />
         <div className="relative mx-auto max-w-5xl px-4 text-center sm:px-6">
           <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 p-1 pr-3.5 text-xs text-white/95 backdrop-blur-md">
@@ -434,7 +445,7 @@ export function InteractiveDemoFlow() {
                 className={`flex flex-col justify-between rounded-[24px] border p-6 transition-colors ${
                   idx === 0
                     ? "border-[#8C52FF]/50 bg-gradient-to-b from-[#1E1642] to-[#12101F] shadow-xl shadow-[#7C3AED]/15"
-                    : "border-white/10 bg-[#12101F] hover:border-[#8C52FF]/40"
+                    : "border-white/10 bg-[#0A0A0E] hover:border-[#8C52FF]/40"
                 }`}
               >
                 <div>
@@ -512,7 +523,7 @@ export function InteractiveDemoFlow() {
                       className={`rounded-2xl border p-4 text-left transition-colors ${
                         mode === opt
                           ? "border-[#8C52FF] bg-[#7C3AED]/20"
-                          : "border-white/10 bg-[#131122] hover:border-white/20"
+                          : "border-white/10 bg-[#0A0A0E] hover:border-white/20"
                       }`}
                     >
                       <p className="text-sm font-semibold text-white">
@@ -541,7 +552,7 @@ export function InteractiveDemoFlow() {
                           className={`rounded-xl border py-2.5 font-mono text-xs font-semibold ${
                             exitTarget === t
                               ? "border-[#8C52FF] bg-[#7C3AED]/25 text-white"
-                              : "border-white/10 bg-[#131122] text-[#9C96B8]"
+                              : "border-white/10 bg-[#0A0A0E] text-[#9C96B8]"
                           }`}
                         >
                           {t}
@@ -564,7 +575,7 @@ export function InteractiveDemoFlow() {
                       step={10}
                       value={slippageBps}
                       onChange={(e) => setSlippageBps(Number(e.target.value))}
-                      className="mt-2 w-full rounded-xl border border-white/15 bg-[#131122] px-3.5 py-2.5 font-mono text-xs text-white focus:border-[#8C52FF] focus:outline-none"
+                      className="mt-2 w-full rounded-xl border border-white/15 bg-[#0A0A0E] px-3.5 py-2.5 font-mono text-xs text-white focus:border-[#8C52FF] focus:outline-none"
                     />
                   </div>
                 </div>
@@ -664,7 +675,7 @@ export function InteractiveDemoFlow() {
                 </div>
 
                 {visibleTicks === 0 ? (
-                  <div className="rounded-2xl border border-dashed border-white/15 bg-[#0B0A14] p-7 text-center">
+                  <div className="rounded-2xl border border-dashed border-white/15 bg-black p-7 text-center">
                     <p className="text-sm font-semibold text-white">
                       Pool is healthy. Circuit breaker armed.
                     </p>
@@ -686,7 +697,7 @@ export function InteractiveDemoFlow() {
                     {scenario.ticks.slice(0, visibleTicks).map((t) => (
                       <div
                         key={t.blockNumber}
-                        className="rounded-xl border border-white/10 bg-[#131122] p-4"
+                        className="rounded-xl border border-white/10 bg-[#0A0A0E] p-4"
                       >
                         <div className="flex items-center justify-between font-mono text-[11px]">
                           <span className="font-semibold text-white">{t.label}</span>
@@ -699,7 +710,7 @@ export function InteractiveDemoFlow() {
                 )}
 
                 {approveProof && (
-                  <div className="rounded-xl border border-white/10 bg-[#0B0A14] p-4 font-mono text-[11px] text-[#9C96B8]">
+                  <div className="rounded-xl border border-white/10 bg-black p-4 font-mono text-[11px] text-[#9C96B8]">
                     <p className="text-white">
                       SPL Token Approve Proof ({approveProof.byteLen} bytes · Opcode 0x04)
                     </p>
@@ -795,7 +806,7 @@ export function InteractiveDemoFlow() {
                           Exited {scenario.expectedTranchePct}% into {exitTarget} before the{" "}
                           {scenario.postRugDropPct}% post-rug collapse.
                         </p>
-                        <div className="break-all rounded-xl border border-white/10 bg-[#090812] p-3 font-mono text-[11px] text-[#C4B5FD]">
+                        <div className="break-all rounded-xl border border-white/10 bg-black p-3 font-mono text-[11px] text-[#C4B5FD]">
                           {memoString}
                         </div>
                         <div className="grid grid-cols-2 gap-2 pt-1">
