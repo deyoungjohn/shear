@@ -11,23 +11,55 @@
   --brand-violet: #8c52ff;
   --brand-violet-deep: #7c3aed;
   --accent-lime: #c4f82a;
+
+  /* Liquid-glass nav tokens adapted to Shear brand violet */
+  --hl: rgba(140, 82, 255, 0.26);
+  --hl-edge: rgba(167, 139, 250, 0.5);
+  --pop-bg-fallback: rgba(0, 0, 0, 0.88);
 }
 
-html {
-  background-color: #000000;
-  scroll-behavior: smooth;
-}
-
-@media (prefers-reduced-motion: reduce) {
+@layer base {
   html {
-    scroll-behavior: auto;
+    background-color: #000000;
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    background-color: #000000;
+    color: #ffffff;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
   }
 }
 
-body {
-  background-color: #000000;
-  color: #ffffff;
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+/* Liquid-glass external nav bar (from liquid-glass-formula.md §4 .site-bar) */
+.site-bar {
+  background: rgba(255, 255, 255, 0.008);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(3px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.nav-pill-active {
+  background: var(--hl);
+  box-shadow: inset 0 0 0 1px var(--hl-edge);
+}
+
+@supports not (backdrop-filter: blur(1px)) {
+  .site-bar {
+    background: var(--pop-bg-fallback);
+  }
 }
 
 /* Keyboard focus indicator (WCAG 2.4.7 / Modern Web Guidance) */
@@ -78,22 +110,4 @@ dialog.shear-drawer-dialog::backdrop {
   background-color: #000000;
   border: 1px solid rgba(140, 82, 255, 0.34);
   box-shadow: 0 0 60px -28px rgba(140, 82, 255, 0.35);
-}
-
-/* Harmonize Solana Wallet Adapter button with Shear violet primary CTA */
-.wallet-adapter-button-trigger {
-  background-color: #7c3aed !important;
-  border: 1px solid rgba(255, 255, 255, 0.16) !important;
-  border-radius: 10px !important;
-  color: #ffffff !important;
-  font-family: "Plus Jakarta Sans", system-ui, sans-serif !important;
-  font-size: 13px !important;
-  font-weight: 600 !important;
-  height: 38px !important;
-  padding: 0 16px !important;
-  transition: background-color 150ms ease !important;
-}
-
-.wallet-adapter-button-trigger:hover {
-  background-color: #6d28d9 !important;
 }
