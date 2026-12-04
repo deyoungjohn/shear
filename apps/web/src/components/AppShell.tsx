@@ -84,7 +84,7 @@ export function AppShell({ title, subtitle, children }: AppShellProps) {
   }, []);
 
   return (
-    <div className="flex min-h-screen bg-black text-white">
+    <div className="shear-app-inter flex min-h-screen bg-black font-sans text-white">
       <a href="#main-content" className="skip-link">
         Skip to main content
       </a>
@@ -97,7 +97,7 @@ export function AppShell({ title, subtitle, children }: AppShellProps) {
             className="flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-white transition-colors hover:bg-white/[0.05]"
           >
             <ShearLogo size={26} />
-            <span className="font-display text-base font-bold uppercase tracking-[0.06em]">SHEAR</span>
+            <span className="text-base font-bold uppercase tracking-[0.06em]">SHEAR</span>
             <span className="ml-auto rounded-md bg-[#C4F82A] px-1.5 py-0.5 text-[10px] font-bold text-black">
               MAINNET
             </span>

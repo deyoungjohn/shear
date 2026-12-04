@@ -111,3 +111,21 @@ dialog.shear-drawer-dialog::backdrop {
   border: 1px solid rgba(140, 82, 255, 0.34);
   box-shadow: 0 0 60px -28px rgba(140, 82, 255, 0.35);
 }
+
+/* Internal /app/* SaaS pages strictly use self-hosted Inter everywhere */
+.shear-app-inter,
+.shear-app-inter h1,
+.shear-app-inter h2,
+.shear-app-inter h3,
+.shear-app-inter h4,
+.shear-app-inter p,
+.shear-app-inter span,
+.shear-app-inter button,
+.shear-app-inter input,
+.shear-app-inter select,
+.shear-app-inter a,
+.shear-app-inter code,
+.shear-app-inter th,
+.shear-app-inter td {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+}
