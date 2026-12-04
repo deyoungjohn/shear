@@ -134,7 +134,7 @@ export class CoinGeckoClient {
     const addr = encodeURIComponent(walletAddress.trim());
     return this.request<WalletBalancesResponse>(
       `/onchain/wallets/${addr}/balances`,
-      { network: "solana" },
+      { networks: "solana" },
       CG_CACHE_TTLS.walletBalances
     );
   }
@@ -158,7 +158,7 @@ export class CoinGeckoClient {
     const addr = encodeURIComponent(walletAddress.trim());
     return this.request<WalletPnlResponse>(
       `/onchain/wallets/${addr}/pnl`,
-      { network: "solana" },
+      { networks: "solana" },
       CG_CACHE_TTLS.walletPnl
     );
   }
