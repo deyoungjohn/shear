@@ -95,7 +95,7 @@ export default function DocsPage() {
               strictly into <code className="font-mono text-white">USDC</code> or{" "}
               <code className="font-mono text-white">SOL</code>.
             </p>
-            <div className="rounded-xl border border-[#8C52FF]/35 bg-[#12101F] p-4 text-xs text-[#D5D1E8]">
+            <div className="rounded-xl border border-[#8C52FF]/35 bg-[#0A0A0E] p-4 text-xs text-[#D5D1E8]">
               <strong className="text-[#C4F82A]">Zero Custom Anchor Program:</strong> Shear runs
               100% natively on Solana Mainnet using Jupiter Swap API, Solana Actions/Blinks
               v2.1.3, SPL Token <code className="font-mono">Approve</code> delegation, and
@@ -106,7 +106,7 @@ export default function DocsPage() {
           {/* 2. Quickstart */}
           <section id="quickstart" className="scroll-mt-24 space-y-4">
             <h2 className="text-xl font-bold text-white">Quickstart</h2>
-            <pre className="overflow-x-auto rounded-xl border border-white/10 bg-[#0D0B18] p-4 font-mono text-xs text-[#E2DEFF]">
+            <pre className="overflow-x-auto rounded-xl border border-white/10 bg-[#0A0A0E] p-4 font-mono text-xs text-[#E2DEFF]">
               <code>{`cp .env.example .env
 npm install
 npm run build
@@ -129,7 +129,7 @@ npm run audit:submission # 6-gate Long Tail compliance & secret scan`}</code>
               token-bucket limiter, Upstash Redis caching, and a 10-minute{" "}
               <code className="font-mono">/key</code> credit budget guard.
             </p>
-            <div className="overflow-x-auto rounded-xl border border-white/10 bg-[#0E0C1A]">
+            <div className="overflow-x-auto rounded-xl border border-white/10 bg-[#0A0A0E]">
               <table className="w-full text-left text-xs">
                 <thead className="border-b border-white/10 bg-white/[0.03] text-[#9C96B8]">
                   <tr>
@@ -260,7 +260,7 @@ npm run audit:submission # 6-gate Long Tail compliance & secret scan`}</code>
           <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-8">
             <Link
               href="/how-it-works"
-              className="rounded-xl border border-white/10 bg-[#12101F] px-4 py-3 text-xs text-[#B4B0C8] hover:border-[#8C52FF]/50 hover:text-white"
+              className="rounded-xl border border-white/10 bg-[#0A0A0E] px-4 py-3 text-xs text-[#B4B0C8] hover:border-[#8C52FF]/50 hover:text-white"
             >
               ← Previous: How it works
             </Link>

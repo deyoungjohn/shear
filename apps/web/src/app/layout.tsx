@@ -16,6 +16,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
+        <meta name="color-scheme" content="dark" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
@@ -24,7 +25,7 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-screen bg-[#07060D] font-sans text-white antialiased selection:bg-[#8C52FF]/35 selection:text-white">
+      <body className="min-h-screen bg-black font-sans text-white antialiased selection:bg-[#8C52FF]/35 selection:text-white">
         <SolanaWalletProvider>{children}</SolanaWalletProvider>
       </body>
     </html>

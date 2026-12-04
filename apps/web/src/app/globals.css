@@ -3,59 +3,84 @@
 @tailwind utilities;
 
 :root {
-  --bg-canvas: #07060d;
-  --bg-surface: #0e0c1a;
-  --bg-card: #131122;
-  --bg-elevated: #1b1830;
+  color-scheme: dark;
+  --bg-canvas: #000000;
+  --bg-surface: #0a0a0d;
+  --bg-card: #101016;
+  --bg-elevated: #171722;
   --brand-violet: #8c52ff;
-  --brand-violet-deep: #6d28d9;
+  --brand-violet-deep: #7c3aed;
   --accent-lime: #c4f82a;
 }
 
 html {
+  background-color: #000000;
   scroll-behavior: smooth;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
 body {
-  background-color: var(--bg-canvas);
+  background-color: #000000;
   color: #ffffff;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
-/* Signature Techneo Silk Wave Hero Backdrop */
-.shear-hero-wave {
-  background-color: #09061a;
-  background-image:
-    radial-gradient(ellipse 80% 55% at 15% 15%, rgba(124, 58, 237, 0.72), transparent 62%),
-    radial-gradient(ellipse 68% 48% at 88% 68%, rgba(234, 179, 8, 0.75), transparent 55%),
-    radial-gradient(ellipse 72% 52% at 72% 48%, rgba(37, 99, 235, 0.78), transparent 60%),
-    radial-gradient(ellipse 65% 42% at 24% 62%, rgba(192, 38, 211, 0.65), transparent 58%),
-    linear-gradient(155deg, #160a47 0%, #2a1269 38%, #100b2d 76%, #07060d 100%);
+/* Keyboard focus indicator (WCAG 2.4.7 / Modern Web Guidance) */
+:focus-visible {
+  outline: 2px solid #8c52ff;
+  outline-offset: 2px;
 }
 
-/* Luminous Integrations Wave Band */
-.shear-integrations-wave {
-  background-color: #09061a;
-  background-image:
-    radial-gradient(ellipse 65% 75% at 12% 50%, rgba(140, 82, 255, 0.45), transparent 62%),
-    radial-gradient(ellipse 60% 70% at 88% 72%, rgba(234, 179, 8, 0.48), transparent 58%),
-    radial-gradient(ellipse 55% 65% at 68% 45%, rgba(37, 99, 235, 0.48), transparent 62%),
-    linear-gradient(180deg, #07060d 0%, #120d28 50%, #07060d 100%);
+/* Accessible skip link (hidden until focused) */
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 100;
+  padding: 0.5rem 0.875rem;
+  border-radius: 0.5rem;
+  background-color: #c4f82a;
+  color: #000000;
+  font-size: 0.75rem;
+  font-weight: 700;
+  transform: translateY(-200%);
 }
 
-/* Outer purple-lit container matching UI/ref bento & testimonial frames */
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+/* Native <dialog> modal drawer backdrop (Modern Web Guidance Dialog) */
+dialog.shear-drawer-dialog {
+  margin: 0 0 0 auto;
+  padding: 0;
+  max-height: 100dvh;
+  height: 100dvh;
+  width: 100%;
+  max-width: 28rem;
+  background-color: #000000;
+  color: #ffffff;
+  border: none;
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+dialog.shear-drawer-dialog::backdrop {
+  background-color: rgba(0, 0, 0, 0.78);
+}
+
+/* Violet-bordered section container on solid black base */
 .shear-violet-frame {
-  background: radial-gradient(
-      ellipse 70% 45% at 50% 0%,
-      rgba(140, 82, 255, 0.16),
-      transparent 70%
-    ),
-    #0d0b18;
+  background-color: #000000;
   border: 1px solid rgba(140, 82, 255, 0.34);
-  box-shadow: 0 0 60px -24px rgba(140, 82, 255, 0.35);
+  box-shadow: 0 0 60px -28px rgba(140, 82, 255, 0.35);
 }
 
-/* Harmonize Solana Wallet Adapter button with Shear violet/dark SaaS chrome */
+/* Harmonize Solana Wallet Adapter button with Shear violet primary CTA */
 .wallet-adapter-button-trigger {
   background-color: #7c3aed !important;
   border: 1px solid rgba(255, 255, 255, 0.16) !important;
@@ -66,7 +91,7 @@ body {
   font-weight: 600 !important;
   height: 38px !important;
   padding: 0 16px !important;
-  transition: background-color 150ms ease, transform 150ms ease !important;
+  transition: background-color 150ms ease !important;
 }
 
 .wallet-adapter-button-trigger:hover {

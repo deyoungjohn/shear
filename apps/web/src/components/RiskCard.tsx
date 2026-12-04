@@ -31,7 +31,7 @@ export function RiskCard({ holding, guard, onConfigureGuard }: RiskCardProps) {
         : "border-emerald-500/30 bg-emerald-500/10 text-emerald-300";
 
   return (
-    <article className="flex flex-col justify-between rounded-xl border border-[#1F2430] bg-[#0E1015] p-5 transition-colors duration-150 hover:border-[#2E3547]">
+    <article className="flex flex-col justify-between rounded-xl border border-white/10 bg-[#0A0A0E] p-5 transition-colors duration-150 hover:border-[#2E3547]">
       <div className="space-y-4">
         {/* Top Row: Token + Risk Level */}
         <div className="flex items-start justify-between gap-3">
@@ -44,7 +44,7 @@ export function RiskCard({ holding, guard, onConfigureGuard }: RiskCardProps) {
                 className={`rounded-md border px-2 py-0.5 text-[11px] font-medium ${
                   holding.isSupportedDex
                     ? "border-[#262C3A] bg-[#14171F] text-[#C5CCDA]"
-                    : "border-[#1F2430] bg-[#0B0D12] text-[#646E82]"
+                    : "border-white/10 bg-black text-[#646E82]"
                 }`}
               >
                 {formatDexLabel(holding.dex)}
@@ -65,7 +65,7 @@ export function RiskCard({ holding, guard, onConfigureGuard }: RiskCardProps) {
         </div>
 
         {/* Valuation & Liquidity Grid */}
-        <div className="grid grid-cols-2 gap-3 rounded-lg border border-[#1A1E29] bg-[#090B0F] p-3">
+        <div className="grid grid-cols-2 gap-3 rounded-lg border border-white/[0.08] bg-black p-3">
           <div>
             <p className="text-[11px] font-medium text-[#646E82]">Holding Value</p>
             <p className="mt-0.5 font-mono text-base font-semibold tabular-nums text-[#F3F5F8]">
@@ -93,7 +93,7 @@ export function RiskCard({ holding, guard, onConfigureGuard }: RiskCardProps) {
             className={`rounded-md border px-2 py-1 font-mono text-[11px] tabular-nums ${
               holding.developerHoldingPct !== null && holding.developerHoldingPct >= 10
                 ? "border-rose-500/30 bg-rose-500/10 text-rose-300"
-                : "border-[#1F2430] bg-[#0B0D12] text-[#9BA4B5]"
+                : "border-white/10 bg-black text-[#9BA4B5]"
             }`}
           >
             Dev:{" "}
@@ -107,7 +107,7 @@ export function RiskCard({ holding, guard, onConfigureGuard }: RiskCardProps) {
               holding.top10ConcentrationPct !== null &&
               holding.top10ConcentrationPct >= 50
                 ? "border-amber-500/30 bg-amber-500/10 text-amber-300"
-                : "border-[#1F2430] bg-[#0B0D12] text-[#9BA4B5]"
+                : "border-white/10 bg-black text-[#9BA4B5]"
             }`}
           >
             Top-10:{" "}
@@ -149,7 +149,7 @@ export function RiskCard({ holding, guard, onConfigureGuard }: RiskCardProps) {
       </div>
 
       {/* Footer / Guard Action */}
-      <div className="mt-5 flex items-center justify-between gap-3 border-t border-[#1A1E29] pt-4">
+      <div className="mt-5 flex items-center justify-between gap-3 border-t border-white/[0.08] pt-4">
         {guard ? (
           <div className="font-mono text-[11px] tabular-nums text-[#9BA4B5]">
             <span
@@ -183,7 +183,7 @@ export function RiskCard({ holding, guard, onConfigureGuard }: RiskCardProps) {
           onClick={() => onConfigureGuard(holding, guard)}
           className={`shrink-0 rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors duration-150 ${
             !holding.isSupportedDex
-              ? "cursor-not-allowed border border-[#1F2430] bg-[#0B0D12] text-[#646E82]"
+              ? "cursor-not-allowed border border-white/10 bg-black text-[#646E82]"
               : guard
                 ? "border border-[#2E3547] bg-[#14171F] text-[#F3F5F8] hover:border-[#3F485E]"
                 : "bg-[#F3F5F8] text-[#07080B] hover:bg-white"

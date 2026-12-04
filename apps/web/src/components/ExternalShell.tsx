@@ -26,18 +26,22 @@ export function ExternalShell({
   const pathname = usePathname();
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#07060D] text-white">
+    <div className="flex min-h-screen flex-col bg-black text-white">
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
+
       <header
         className={`z-40 w-full ${
           transparentHeader
             ? "absolute inset-x-0 top-0 bg-transparent"
-            : "sticky top-0 border-b border-white/[0.08] bg-[#07060D]/85 backdrop-blur-md"
+            : "sticky top-0 border-b border-white/[0.08] bg-black/90 backdrop-blur-md"
         }`}
       >
         <div className="mx-auto flex h-20 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <Link href="/" className="flex items-center gap-2.5 text-white">
             <ShearLogo size={30} />
-            <span className="text-base font-bold tracking-[0.08em] uppercase">SHEAR</span>
+            <span className="text-base font-bold uppercase tracking-[0.08em]">SHEAR</span>
           </Link>
 
           <nav
@@ -50,6 +54,7 @@ export function ExternalShell({
                 <Link
                   key={tab.href}
                   href={tab.href}
+                  aria-current={active ? "page" : undefined}
                   className={`rounded-full px-4 py-1.5 text-xs font-medium transition-colors sm:text-sm ${
                     active
                       ? "bg-white/15 text-white"
@@ -72,16 +77,18 @@ export function ExternalShell({
         </div>
       </header>
 
-      <div className="flex-1">{children}</div>
+      <div id="main-content" className="flex-1">
+        {children}
+      </div>
 
       {!hideFooter && (
-        <footer className="border-t border-white/[0.08] bg-[#07060D]">
+        <footer className="border-t border-white/[0.08] bg-black">
           <div className="mx-auto max-w-6xl px-4 pb-6 pt-14 sm:px-6 lg:px-8">
             <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
               <div>
                 <Link href="/" className="flex items-center gap-2.5 text-white">
                   <ShearLogo size={28} />
-                  <span className="text-base font-bold tracking-[0.08em] uppercase">SHEAR</span>
+                  <span className="text-base font-bold uppercase tracking-[0.08em]">SHEAR</span>
                 </Link>
                 <p className="mt-3 max-w-xs text-xs leading-relaxed text-[#9C96B8]">
                   Deterministic liquidity-drain circuit breaker and autonomous exit engine for

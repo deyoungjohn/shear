@@ -176,7 +176,7 @@ export function LiveFeedReceiptsView() {
       {/* Split Layout: Live Trigger Tape + Mainnet Exit Receipts Leaderboard */}
       <div className="grid gap-6 lg:grid-cols-5">
         {/* Left: Live Trigger Tape (2 cols) */}
-        <section className="space-y-3 rounded-2xl border border-[#1F2430] bg-[#0E1015] p-5 lg:col-span-2">
+        <section className="space-y-3 rounded-2xl border border-white/10 bg-[#0A0A0E] p-5 lg:col-span-2">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-semibold text-white">Live Trigger Tape</h3>
             <span className="font-mono text-[11px] text-zinc-500">
@@ -186,14 +186,14 @@ export function LiveFeedReceiptsView() {
 
           <div className="max-h-[460px] space-y-2 overflow-y-auto pr-1">
             {liveEvents.length === 0 ? (
-              <div className="rounded-xl border border-dashed border-[#1F2430] bg-[#090B0F] p-6 text-center text-xs text-zinc-500">
+              <div className="rounded-xl border border-dashed border-white/10 bg-black p-6 text-center text-xs text-zinc-500">
                 Waiting for live worker events from Upstash Redis SSE stream...
               </div>
             ) : (
               liveEvents.map((ev) => (
                 <div
                   key={ev.id}
-                  className="rounded-xl border border-[#1F2430]/80 bg-[#090B0F]/70 p-3 text-xs"
+                  className="rounded-xl border border-white/10/80 bg-black/70 p-3 text-xs"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span
@@ -232,7 +232,7 @@ export function LiveFeedReceiptsView() {
               {[1, 2, 3].map((k) => (
                 <div
                   key={k}
-                  className="h-36 rounded-2xl border border-[#1F2430] bg-[#0E1015]"
+                  className="h-36 rounded-2xl border border-white/10 bg-[#0A0A0E]"
                 />
               ))}
             </div>
@@ -243,7 +243,7 @@ export function LiveFeedReceiptsView() {
                 return (
                   <article
                     key={receipt.id}
-                    className="rounded-2xl border border-[#1F2430] bg-[#0E1015] p-4 space-y-3"
+                    className="rounded-2xl border border-white/10 bg-[#0A0A0E] p-4 space-y-3"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div>
@@ -281,7 +281,7 @@ export function LiveFeedReceiptsView() {
                     </div>
 
                     {/* Exit vs 15m Price + Memo Hash */}
-                    <div className="grid gap-2 rounded-xl border border-[#1F2430]/80 bg-[#090B0F] p-3 text-xs sm:grid-cols-2">
+                    <div className="grid gap-2 rounded-xl border border-white/10/80 bg-black p-3 text-xs sm:grid-cols-2">
                       <div>
                         <span className="text-zinc-500">Exit Price → 15m Later: </span>
                         <span className="font-mono text-zinc-200">
@@ -329,7 +329,7 @@ export function LiveFeedReceiptsView() {
                         <button
                           type="button"
                           onClick={() => void copyText(`blink-${receipt.id}`, blinkUrl)}
-                          className="rounded-lg border border-zinc-700 bg-[#090B0F] px-2.5 py-1 text-[11px] font-medium text-zinc-200 hover:border-zinc-600"
+                          className="rounded-lg border border-zinc-700 bg-black px-2.5 py-1 text-[11px] font-medium text-zinc-200 hover:border-zinc-600"
                         >
                           {copiedId === `blink-${receipt.id}`
                             ? "Blink URL Copied!"

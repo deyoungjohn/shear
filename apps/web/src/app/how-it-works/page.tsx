@@ -71,10 +71,21 @@ const GUARDRAILS = [
 export default function HowItWorksPage() {
   return (
     <ExternalShell>
-      <section className="shear-hero-wave relative pb-14 pt-20">
+      <section className="relative overflow-hidden bg-black pb-14 pt-20">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/hero-bg.webp"
+          alt=""
+          aria-hidden="true"
+          width={1448}
+          height={1086}
+          fetchPriority="high"
+          decoding="async"
+          className="pointer-events-none absolute inset-0 h-full w-full select-none object-cover object-center opacity-85"
+        />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-b from-transparent to-[#07060D]"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-b from-transparent to-black"
         />
         <div className="relative mx-auto max-w-4xl px-4 text-center sm:px-6">
           <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-xs font-medium text-white/90 backdrop-blur-md">
@@ -101,7 +112,7 @@ export default function HowItWorksPage() {
             {PIPELINE_STAGES.map((stage) => (
               <div
                 key={stage.step}
-                className="rounded-2xl border border-white/10 bg-[#131122] p-6"
+                className="rounded-2xl border border-white/10 bg-[#0A0A0E] p-6"
               >
                 <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#C4F82A] text-xs font-bold text-[#090812]">
                   {stage.step}
@@ -137,7 +148,7 @@ export default function HowItWorksPage() {
             {GUARDRAILS.map((g) => (
               <div
                 key={g.name}
-                className="rounded-2xl border border-white/10 bg-[#131122] p-5"
+                className="rounded-2xl border border-white/10 bg-[#0A0A0E] p-5"
               >
                 <p className="text-sm font-semibold text-white">{g.name}</p>
                 <p className="mt-1 font-mono text-[11px] text-[#A78BFA]">{g.rule}</p>
